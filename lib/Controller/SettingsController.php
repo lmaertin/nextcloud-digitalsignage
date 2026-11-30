@@ -2,8 +2,11 @@
 namespace OCA\DigitalSignage\Controller;
 
 use OCA\DigitalSignage\Util\TextSizeConfig;
+use OCA\DigitalSignage\Service\NotificationSoundService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\Response;
+use OCP\AppFramework\Http\StreamResponse;
 use OCP\IRequest;
 use OCP\IConfig;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -11,16 +14,22 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 
 class SettingsController extends Controller {
     private $config;
+    private NotificationSoundService $notificationSoundService;
+    private ?string $userId;
 
     private const DEFAULT_IMAGE_REFRESH_INTERVAL_MINUTES = 15;
 
     public function __construct(
         string $AppName,
         IRequest $request,
-        IConfig $config
+        IConfig $config,
+        NotificationSoundService $notificationSoundService,
+        ?string $userId
     ) {
         parent::__construct($AppName, $request);
         $this->config = $config;
+        $this->notificationSoundService = $notificationSoundService;
+        $this->userId = $userId;
     }
 
     /**
@@ -58,7 +67,10 @@ class SettingsController extends Controller {
         string $message_width_percent = '88',
         string $message_position = 'top',
         string $message_sound = 'none',
-        string $custom_css = ''
+        string $message_sound_volume = '100',
+        string $message_sound_file_path = '',
+        string $custom_css = '',
+        string $message_sound_clear_file = '0'
     ): JSONResponse {
         $normalizedContentSplitRatio = (string)max(50, min(85, (int)$content_split_ratio ?: 50));
         $imageRefreshValue = (int)$image_refresh_interval_minutes;
@@ -67,9 +79,34 @@ class SettingsController extends Controller {
         $normalizedMessageWidthPercent = (string)max(20, min(100, (int)$message_width_percent ?: 88));
         $normalizedMessageBgOpacity = (string)max(0, min(100, (int)$message_bg_opacity));
         $normalizedMessagePosition = in_array($message_position, ['top', 'middle', 'bottom'], true) ? $message_position : 'top';
-        $normalizedMessageSound = in_array($message_sound, ['none', 'chime', 'bell', 'double'], true)
+        $normalizedMessageSound = in_array($message_sound, ['none', 'chime', 'bell', 'double', 'custom'], true)
             ? $message_sound
             : 'none';
+        $messageSoundVolumeValue = filter_var($message_sound_volume, FILTER_VALIDATE_INT);
+        if ($messageSoundVolumeValue === false) {
+            return new JSONResponse(['status' => 'error', 'error' => 'Notification sound volume must be an integer'], 400);
+        }
+        $normalizedMessageSoundVolume = (string)max(0, min(100, $messageSoundVolumeValue));
+        $messageSoundFileId = $this->config->getAppValue('digitalsignage', 'message_sound_file_id', '');
+        $messageSoundOwnerId = $this->config->getAppValue('digitalsignage', 'message_sound_owner_id', '');
+
+        if ($normalizedMessageSound === 'custom') {
+            if (trim($message_sound_file_path) !== '') {
+                if ($this->userId === null) {
+                    return new JSONResponse(['status' => 'error', 'error' => 'A signed-in user is required to select a sound file'], 401);
+                }
+
+                $selectedFile = $this->notificationSoundService->findByPath($this->userId, $message_sound_file_path);
+                if ($selectedFile === null) {
+                    return new JSONResponse(['status' => 'error', 'error' => 'Select an accessible MP3 or WAV file'], 400);
+                }
+
+                $messageSoundFileId = (string)$selectedFile->getId();
+                $messageSoundOwnerId = $this->userId;
+            } elseif ($message_sound_clear_file === '1' || $messageSoundFileId === '' || $messageSoundOwnerId === '') {
+                return new JSONResponse(['status' => 'error', 'error' => 'Select an MP3 or WAV file for the custom sound.'], 400);
+            }
+        }
 
         $this->config->setAppValue('digitalsignage', 'auto_fullscreen_prompt', $auto_fullscreen_prompt);
         $this->config->setAppValue('digitalsignage', 'content_split_ratio', $normalizedContentSplitRatio);
@@ -102,8 +139,48 @@ class SettingsController extends Controller {
         $this->config->setAppValue('digitalsignage', 'message_width_percent', $normalizedMessageWidthPercent);
         $this->config->setAppValue('digitalsignage', 'message_position', $normalizedMessagePosition);
         $this->config->setAppValue('digitalsignage', 'message_sound', $normalizedMessageSound);
+        $this->config->setAppValue('digitalsignage', 'message_sound_volume', $normalizedMessageSoundVolume);
+        if ($normalizedMessageSound === 'custom' && $messageSoundFileId !== '' && $messageSoundOwnerId !== '') {
+            $this->config->setAppValue('digitalsignage', 'message_sound_file_id', $messageSoundFileId);
+            $this->config->setAppValue('digitalsignage', 'message_sound_owner_id', $messageSoundOwnerId);
+        } else {
+            $this->config->deleteAppValue('digitalsignage', 'message_sound_file_id');
+            $this->config->deleteAppValue('digitalsignage', 'message_sound_owner_id');
+        }
         $this->config->setAppValue('digitalsignage', 'custom_css', $custom_css);
         return new JSONResponse(['status' => 'success']);
+    }
+
+    /**
+     * @NoAdminRequired
+     * @NoCSRFRequired
+     */
+    public function previewSound(string $path = ''): Response {
+        if (trim($path) !== '') {
+            if ($this->userId === null) {
+                return new JSONResponse(['error' => 'A signed-in user is required to preview a sound'], 401);
+            }
+            $file = $this->notificationSoundService->findByPath($this->userId, $path);
+        } else {
+            $ownerId = $this->config->getAppValue('digitalsignage', 'message_sound_owner_id', '');
+            $fileId = (int)$this->config->getAppValue('digitalsignage', 'message_sound_file_id', '0');
+            $file = $this->notificationSoundService->findById($ownerId, $fileId);
+        }
+
+        if ($file === null) {
+            return new JSONResponse(['error' => 'The selected sound file is unavailable'], 404);
+        }
+
+        try {
+            $response = new StreamResponse($file->fopen('r'));
+        } catch (\OCP\Files\NotFoundException | \OCP\Files\NotPermittedException $e) {
+            return new JSONResponse(['error' => 'The selected sound file is unavailable'], 404);
+        }
+        $response->addHeader('Content-Type', $file->getMimeType());
+        $response->addHeader('Content-Length', (string)$file->getSize());
+        $response->addHeader('Cache-Control', 'no-store');
+        $response->addHeader('X-Content-Type-Options', 'nosniff');
+        return $response;
     }
 
     /**
@@ -132,6 +209,7 @@ class SettingsController extends Controller {
         $message_width_percent = $this->config->getAppValue('digitalsignage', 'message_width_percent', '88');
         $message_position = $this->config->getAppValue('digitalsignage', 'message_position', 'top');
         $message_sound = $this->config->getAppValue('digitalsignage', 'message_sound', 'none');
+        $message_sound_volume = $this->config->getAppValue('digitalsignage', 'message_sound_volume', '100');
         $custom_css = $this->config->getAppValue('digitalsignage', 'custom_css', '');
 
         return new JSONResponse([
@@ -156,6 +234,7 @@ class SettingsController extends Controller {
             'message_width_percent' => $message_width_percent,
             'message_position' => $message_position,
             'message_sound' => $message_sound,
+            'message_sound_volume' => $message_sound_volume,
             'custom_css' => $custom_css,
         ]);
     }

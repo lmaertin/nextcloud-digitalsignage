@@ -99,6 +99,7 @@ class DisplayConfigService {
             'messageWidthPercent' => $this->config->getAppValue('digitalsignage', 'message_width_percent', '88'),
             'messagePosition' => $this->normalizeMessagePosition($this->config->getAppValue('digitalsignage', 'message_position', 'top')),
             'messageSound' => $this->resolveMessageSound(),
+            'messageSoundVolume' => max(0, min(100, (int)$this->config->getAppValue('digitalsignage', 'message_sound_volume', '100'))),
             'activePresetId' => $display->getActivePresetId(),
             'activePresetName' => null,
             'revision' => $display->getRevision() ?: 1,
@@ -151,8 +152,13 @@ class DisplayConfigService {
 
     private function resolveMessageSound(): string {
         $sound = $this->config->getAppValue('digitalsignage', 'message_sound', 'none');
+        if ($sound === 'custom'
+            && ($this->config->getAppValue('digitalsignage', 'message_sound_file_id', '') === ''
+                || $this->config->getAppValue('digitalsignage', 'message_sound_owner_id', '') === '')) {
+            return 'none';
+        }
         if ($sound !== '') {
-            return in_array($sound, ['none', 'chime', 'bell', 'double'], true) ? $sound : 'none';
+            return in_array($sound, ['none', 'chime', 'bell', 'double', 'custom'], true) ? $sound : 'none';
         }
 
         return 'none';

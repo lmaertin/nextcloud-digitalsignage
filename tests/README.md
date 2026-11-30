@@ -40,6 +40,12 @@ composer require --dev phpunit/phpunit ^9.5
 composer require --dev phpunit/php-code-coverage
 ```
 
+The notification sound controls also have a standalone JavaScript test, runnable with Deno:
+
+```bash
+deno test --allow-read=js/settings.js tests/notification-sound-controls.test.js
+```
+
 ## Coverage
 
 Coverage reports are generated and uploaded to Codecov:

@@ -460,6 +460,14 @@ function copyToClipboard(button, value, originalLabel) {
   });
 }
 
+function shellQuote(value) {
+  return `'${String(value).replace(/'/g, "'\\''")}'`;
+}
+
+function createCurlCommand(url, payload) {
+  return `curl -X POST \\\n  -H 'Content-Type: application/json' \\\n  -d ${shellQuote(JSON.stringify(payload))} \\\n  ${shellQuote(url)}`;
+}
+
 async function updateDisplaySettings(displayId, button) {
   const container = button.closest('[data-display-id]');
   const data = {
@@ -650,6 +658,13 @@ async function loadTokens() {
                 <button class="icon-button" type="button" data-copy-control="${escapeHtml(token.controlToken || '')}" aria-label="${translate('Copy control token')}" title="${translate('Copy control token')}">⧉</button>
               </div>
             </div>
+            <div class="token-row">
+              <span class="token-row-label">${translate('Control commands')}</span>
+              <div class="token-value-copy">
+                <button class="button ds-button-compact" type="button" data-copy-preset-curl="${token.id}" aria-label="${translate('Copy preset cURL')}" title="${translate('Copy preset cURL')}">${translate('Preset cURL')}</button>
+                <button class="button ds-button-compact" type="button" data-copy-message-curl="${token.id}" aria-label="${translate('Copy message cURL')}" title="${translate('Copy message cURL')}">${translate('Message cURL')}</button>
+              </div>
+            </div>
             <div class="display-editor-fields ds-object-editor" data-display-editor hidden>
             <div class="token-name-edit">
               <label class="token-row-label" for="display-name-${token.id}">${translate('Display name')}</label>
@@ -711,6 +726,32 @@ async function loadTokens() {
 
     container.querySelectorAll('[data-copy-control]').forEach((button) => {
       button.addEventListener('click', () => copyToClipboard(button, button.getAttribute('data-copy-control'), translate('Copy control token')));
+    });
+
+    container.querySelectorAll('[data-copy-preset-curl]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const token = tokens.find((item) => String(item.id) === button.getAttribute('data-copy-preset-curl'));
+        if (token?.controlUrl) {
+          copyToClipboard(
+            button,
+            createCurlCommand(token.controlUrl, {presetName: 'YOUR_PRESET_NAME'}),
+            translate('Copy preset cURL')
+          );
+        }
+      });
+    });
+
+    container.querySelectorAll('[data-copy-message-curl]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const token = tokens.find((item) => String(item.id) === button.getAttribute('data-copy-message-curl'));
+        if (token?.messageUrl) {
+          copyToClipboard(
+            button,
+            createCurlCommand(token.messageUrl, {message: 'Your message', duration: 15, playSound: true}),
+            translate('Copy message cURL')
+          );
+        }
+      });
     });
 
     container.querySelectorAll('[data-display-save]').forEach((button) => {
@@ -985,6 +1026,9 @@ async function saveSettings(event) {
       message_width_percent: document.getElementById('message_width_percent').value,
       message_position: document.getElementById('message_position').value,
       message_sound: document.getElementById('message_sound').value,
+      message_sound_volume: document.getElementById('message_sound_volume').value,
+      message_sound_file_path: document.getElementById('message_sound_file_path').value,
+      message_sound_clear_file: document.getElementById('message_sound_clear_file').value,
       custom_css: document.getElementById('custom_css').value,
       ...getTextSizeSettings()
     };
@@ -997,13 +1041,26 @@ async function saveSettings(event) {
     const result = await response.json();
 
     if (result.status === 'success') {
+      const soundPathInput = document.getElementById('message_sound_file_path');
+      const soundPreviewButton = document.getElementById('preview-message-sound-btn');
+      if (data.message_sound !== 'custom') {
+        soundPathInput.value = '';
+        soundPreviewButton.dataset.hasSavedSound = 'false';
+        document.getElementById('message-sound-file-status').textContent = translate('No custom sound selected.');
+      } else if (data.message_sound_file_path !== '') {
+        soundPreviewButton.dataset.hasSavedSound = 'true';
+      }
+      document.getElementById('message_sound_clear_file').value = '0';
       msgSpan.textContent = translate('Settings saved successfully');
       msgSpan.style.color = 'green';
       setTimeout(() => {
         msgSpan.textContent = '';
       }, 3000);
+    } else if (result.error === 'Select an MP3 or WAV file for the custom sound.') {
+      msgSpan.textContent = translate('Select an MP3 or WAV file for the custom sound.');
+      msgSpan.style.color = 'red';
     } else {
-      throw new Error(translate('Error saving settings'));
+      throw new Error(result.error || translate('Error saving settings'));
     }
   } catch (error) {
     console.error('Error saving settings:', error);
@@ -1244,6 +1301,12 @@ function resetMessageStyleToDefaults() {
     fontSizeInput.value = '1.0';
   }
 
+  const soundVolumeInput = document.getElementById('message_sound_volume');
+  if (soundVolumeInput) {
+    soundVolumeInput.value = '100';
+    document.getElementById('message-sound-volume-value').textContent = '100%';
+  }
+
   const widthInput = document.getElementById('message_width_percent');
   if (widthInput) {
     widthInput.value = '88';
@@ -1258,6 +1321,21 @@ function resetMessageStyleToDefaults() {
   if (soundInput) {
     soundInput.value = 'none';
   }
+  const soundPathInput = document.getElementById('message_sound_file_path');
+  if (soundPathInput) {
+    soundPathInput.value = '';
+  }
+  document.getElementById('message_sound_clear_file').value = '1';
+  const soundStatus = document.getElementById('message-sound-file-status');
+  if (soundStatus) {
+    soundStatus.textContent = translate('No custom sound selected.');
+  }
+  const soundPreviewButton = document.getElementById('preview-message-sound-btn');
+  if (soundPreviewButton) {
+    soundPreviewButton.disabled = true;
+    soundPreviewButton.dataset.hasSavedSound = 'false';
+  }
+  soundInput?.dispatchEvent(new Event('change'));
 
   updateMessageStylePreview();
 }
@@ -1317,6 +1395,123 @@ function initMessageStylePreview() {
   updateMessageStylePreview();
 }
 
+function initNotificationSoundControls() {
+  const soundSelect = document.getElementById('message_sound');
+  const pathInput = document.getElementById('message_sound_file_path');
+  const clearFileInput = document.getElementById('message_sound_clear_file');
+  const soundControls = document.getElementById('custom-sound-controls');
+  const status = document.getElementById('message-sound-file-status');
+  const previewButton = document.getElementById('preview-message-sound-btn');
+  const previewStatus = document.getElementById('message-sound-preview-status');
+  const volumeInput = document.getElementById('message_sound_volume');
+  const volumeValue = document.getElementById('message-sound-volume-value');
+  let previewAudioContext = null;
+  let previewAudio = null;
+  const getVolume = () => Number(volumeInput.value);
+  const updateVolumeValue = () => {
+    volumeValue.textContent = `${volumeInput.value}%`;
+  };
+  volumeInput.addEventListener('input', updateVolumeValue);
+  updateVolumeValue();
+  const updateSoundControls = () => {
+    const sound = soundSelect.value;
+    previewStatus.textContent = '';
+    soundControls.hidden = sound !== 'custom';
+    if (sound !== 'custom' && previewAudio) {
+      previewAudio.pause();
+      previewAudio = null;
+    }
+    previewButton.disabled = sound === 'none'
+      || (sound === 'custom' && pathInput.value === '' && previewButton.dataset.hasSavedSound !== 'true');
+  };
+
+  soundSelect?.addEventListener('change', updateSoundControls);
+  updateSoundControls();
+
+  const playBuiltinSoundPreview = async (sound) => {
+    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextConstructor) {
+      throw new Error('Built-in notification sound is unavailable');
+    }
+
+    previewAudioContext ??= new AudioContextConstructor();
+    if (previewAudioContext.state === 'suspended') {
+      await previewAudioContext.resume();
+    }
+    if (previewAudioContext.state !== 'running') {
+      throw new Error('Audio playback is not available');
+    }
+
+    window.DigitalSignageNotificationSounds.play(sound, previewAudioContext, getVolume());
+  };
+
+  document.getElementById('choose-message-sound-btn')?.addEventListener('click', () => {
+    if (!window.OC?.dialogs?.filepicker) {
+      status.textContent = translate('The Nextcloud file picker is unavailable.');
+      return;
+    }
+
+    OC.dialogs.filepicker(translate('Choose sound file'), (path) => {
+      if (typeof path !== 'string') {
+        return;
+      }
+
+      if (path === '' || path === '/') {
+        pathInput.value = '';
+        clearFileInput.value = '1';
+        previewButton.dataset.hasSavedSound = 'false';
+        if (previewAudio) {
+          previewAudio.pause();
+          previewAudio = null;
+        }
+        status.textContent = translate('No custom sound selected.');
+        updateSoundControls();
+        return;
+      }
+
+      pathInput.value = path;
+      clearFileInput.value = '0';
+      soundSelect.value = 'custom';
+      status.textContent = path.split('/').filter(Boolean).pop() || path;
+      updateSoundControls();
+    }, false, ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav', 'audio/wave', 'audio/vnd.wave']);
+  });
+
+  previewButton?.addEventListener('click', async () => {
+    const sound = soundSelect.value;
+    previewStatus.textContent = '';
+    if (sound === 'none') {
+      return;
+    }
+
+    if (sound !== 'custom') {
+      try {
+        await playBuiltinSoundPreview(sound);
+      } catch (error) {
+        console.warn('Notification sound preview failed:', error);
+        previewStatus.textContent = translate('The selected sound could not be played.');
+      }
+      return;
+    }
+
+    const url = OC.generateUrl('/apps/digitalsignage/settings/notification-sound/preview');
+    const path = pathInput.value;
+    const source = path !== '' ? `${url}?path=${encodeURIComponent(path)}` : url;
+    if (previewAudio) {
+      previewAudio.pause();
+    }
+
+    previewAudio = new Audio(source);
+    previewAudio.volume = window.DigitalSignageNotificationSounds.normalizeVolume(getVolume());
+    try {
+      await previewAudio.play();
+    } catch (error) {
+      console.warn('Notification sound preview failed:', error);
+      previewStatus.textContent = translate('The selected sound could not be played.');
+    }
+  });
+}
+
 function resetTextSizesToDefaults() {
   document.querySelectorAll('[data-text-size-field="1"]').forEach((input) => {
     const defaultValue = input.getAttribute('data-default-value');
@@ -1356,6 +1551,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initExcludeTags();
   syncColorPickers();
   initMessageStylePreview();
+  initNotificationSoundControls();
   resetPresetForm();
 
   await Promise.all([loadCalendars(), loadFolders()]);

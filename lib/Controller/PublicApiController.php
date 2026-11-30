@@ -17,6 +17,7 @@ use OCP\Calendar\IManager as ICalendarManager;
 use OCA\DigitalSignage\Db\TokenMapper;
 use OCA\DigitalSignage\Service\DisplayConfigService;
 use OCA\DigitalSignage\Service\InstantMessageService;
+use OCA\DigitalSignage\Service\NotificationSoundService;
 use OCA\DigitalSignage\Util\CalendarEventNormalizer;
 use OCP\L10N\IFactory;
 use OCP\IURLGenerator;
@@ -40,6 +41,7 @@ class PublicApiController extends Controller {
     private $userManager;
     private $urlGenerator;
     private $instantMessageService;
+    private NotificationSoundService $notificationSoundService;
 
     private function resolveAppLanguage(?string $language, ?string $locale = null): string {
         if (is_string($language) && $language !== '' && $this->l10nFactory->languageExists('digitalsignage', $language)) {
@@ -70,7 +72,8 @@ class PublicApiController extends Controller {
         IUserConfig $userConfig,
         IUserManager $userManager,
         IURLGenerator $urlGenerator,
-        InstantMessageService $instantMessageService
+        InstantMessageService $instantMessageService,
+        NotificationSoundService $notificationSoundService
     ) {
         parent::__construct($AppName, $request);
         $this->config = $config;
@@ -85,6 +88,7 @@ class PublicApiController extends Controller {
         $this->userManager = $userManager;
         $this->urlGenerator = $urlGenerator;
         $this->instantMessageService = $instantMessageService;
+        $this->notificationSoundService = $notificationSoundService;
     }
 
     /**
@@ -268,6 +272,10 @@ class PublicApiController extends Controller {
                 '--instant-message-width' => $effectiveConfig['messageWidthPercent'] . '%',
             ],
             'messageSound' => $effectiveConfig['messageSound'],
+            'messageSoundVolume' => $effectiveConfig['messageSoundVolume'],
+            'messageSoundUrl' => $effectiveConfig['messageSound'] === 'custom'
+                ? $this->urlGenerator->linkToRouteAbsolute('digitalsignage.publicApi.getMessageSound', ['token' => $token])
+                : null,
             'i18n' => [
                 'fullscreenPromptTitle' => $this->getTranslation('fullscreenPromptTitle', $userId),
                 'fullscreenPromptYes' => $this->getTranslation('fullscreenPromptYes', $userId),
@@ -301,7 +309,43 @@ class PublicApiController extends Controller {
         $since = $this->request->getParam('since');
         $cursor = is_string($since) ? $since : null;
 
-        return new JSONResponse($this->instantMessageService->pollMessages((int)$display->getId(), $cursor));
+        $response = new JSONResponse($this->instantMessageService->pollMessages((int)$display->getId(), $cursor));
+        $response->addHeader('Cache-Control', 'no-store');
+
+        return $response;
+    }
+
+    /**
+     * @PublicPage
+     * @NoCSRFRequired
+     */
+    public function getMessageSound(string $token): Response {
+        if (!$this->validateToken($token)) {
+            return new JSONResponse(['error' => 'Invalid token'], 403);
+        }
+
+        if ($this->config->getAppValue('digitalsignage', 'message_sound', 'none') !== 'custom') {
+            return new JSONResponse(['error' => 'No custom sound is configured'], 404);
+        }
+
+        $ownerId = $this->config->getAppValue('digitalsignage', 'message_sound_owner_id', '');
+        $fileId = (int)$this->config->getAppValue('digitalsignage', 'message_sound_file_id', '0');
+        $file = $this->notificationSoundService->findById($ownerId, $fileId);
+        if ($file === null) {
+            return new JSONResponse(['error' => 'The selected sound file is unavailable'], 404);
+        }
+
+        try {
+            $response = new StreamResponse($file->fopen('r'));
+        } catch (\OCP\Files\NotFoundException | \OCP\Files\NotPermittedException $e) {
+            return new JSONResponse(['error' => 'The selected sound file is unavailable'], 404);
+        }
+
+        $response->addHeader('Content-Type', $file->getMimeType());
+        $response->addHeader('Content-Length', (string)$file->getSize());
+        $response->addHeader('Cache-Control', 'no-store');
+        $response->addHeader('X-Content-Type-Options', 'nosniff');
+        return $response;
     }
 
     private function getTranslation(string $key, string $userId): string {

@@ -218,6 +218,22 @@ OC.L10N.register(
     "Custom CSS" : "Egendefinert CSS",
     "Additional CSS applied to all displays after the built-in styles." : "Ekstra CSS som brukes på alle skjermer etter de innebygde stilene.",
     "Edge-to-edge slideshow" : "Lysbildefremvisning kant til kant",
-    "Fill the screen with media, without margins or rounded corners; weather and calendar are hidden" : "Fyll skjermen med media, uten marger eller avrundede hjørner; vær og kalender skjules"
+    "Fill the screen with media, without margins or rounded corners; weather and calendar are hidden" : "Fyll skjermen med media, uten marger eller avrundede hjørner; vær og kalender skjules",
+    "Control commands" : "Kontrollkommandoer",
+    "Preset cURL" : "cURL for forhåndsvalg",
+    "Message cURL" : "cURL for melding",
+    "Copy preset cURL" : "Kopier cURL for forhåndsvalg",
+    "Copy message cURL" : "Kopier cURL for melding",
+    "Notification volume" : "Varsellydstyrke",
+    "Custom sound file" : "Egendefinert lydfil",
+    "Choose sound file" : "Velg lydfil",
+    "Preview" : "Forhåndsvisning",
+    "Selected sound file is unavailable." : "Den valgte lydfilen er ikke tilgjengelig.",
+    "No custom sound selected." : "Ingen egendefinert lyd er valgt.",
+    "Select an MP3 or WAV file for the custom sound." : "Velg en MP3- eller WAV-fil som egendefinert lyd.",
+    "The Nextcloud file picker is unavailable." : "Nextcloud-filvelgeren er ikke tilgjengelig.",
+    "The selected sound could not be played." : "Den valgte lyden kunne ikke spilles av.",
+    "Supported formats: MP3 and WAV. Choose a sound appropriate for your audience." : "Støttede formater: MP3 og WAV. Velg en lyd som passer for publikum.",
+    "If audio is blocked, click the public display once. Unattended kiosks need an autoplay browser policy." : "Hvis lyd er blokkert, klikker du én gang på den offentlige skjermen. Ubetjente kiosker trenger en nettleserpolicy for automatisk avspilling."
 },
 "nplurals=2; plural=(n != 1);");

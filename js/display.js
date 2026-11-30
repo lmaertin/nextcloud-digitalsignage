@@ -104,6 +104,9 @@ let latestInstantMessageId = null;
 let instantMessageHideTimer = null;
 let notificationAudioContext = null;
 let notificationAudioUnlocked = false;
+let audioUnlockWarningShown = false;
+let customNotificationAudioUrl = null;
+let customNotificationAudioBuffer = null;
 
 function getNotificationAudioContext() {
   if (notificationAudioContext) {
@@ -112,10 +115,16 @@ function getNotificationAudioContext() {
 
   const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextConstructor) {
+    console.warn('[Digital Signage audio] This browser does not support AudioContext');
     return null;
   }
 
   notificationAudioContext = new AudioContextConstructor();
+  notificationAudioContext.addEventListener('statechange', () => {
+    if (notificationAudioUnlocked && notificationAudioContext.state !== 'running') {
+      console.warn('[Digital Signage audio] AudioContext is no longer running:', notificationAudioContext.state);
+    }
+  });
   return notificationAudioContext;
 }
 
@@ -125,65 +134,99 @@ async function unlockNotificationSound() {
     return;
   }
 
+  const previousState = audioContext.state;
+  const wasUnlocked = notificationAudioUnlocked;
   try {
-    if (audioContext.state === 'suspended') {
+    if (audioContext.state !== 'running') {
       await audioContext.resume();
     }
     notificationAudioUnlocked = audioContext.state === 'running';
+    if (notificationAudioUnlocked) {
+      audioUnlockWarningShown = false;
+    }
+    if (!wasUnlocked || previousState !== audioContext.state) {
+      console.info('[Digital Signage audio] User interaction audio unlock:', {
+        state: audioContext.state,
+        unlocked: notificationAudioUnlocked
+      });
+    }
   } catch (error) {
     console.warn('Notification sound could not be enabled:', error);
   }
 }
 
 function setupNotificationSound() {
-  document.addEventListener('pointerdown', unlockNotificationSound, {once: true, passive: true});
-  document.addEventListener('keydown', unlockNotificationSound, {once: true});
+  document.addEventListener('pointerdown', unlockNotificationSound, {passive: true});
+  document.addEventListener('keydown', unlockNotificationSound);
 }
 
-function playInstantMessageSound() {
+async function playInstantMessageSound() {
   const sound = config?.messageSound;
-  if (!sound || sound === 'none' || !notificationAudioUnlocked) {
+  const soundPlayer = window.DigitalSignageNotificationSounds;
+  if (!soundPlayer) {
+    console.error('[Digital Signage audio] Shared notification sound library is not loaded');
+    return;
+  }
+
+  const volume = soundPlayer.normalizeVolume(config?.messageSoundVolume);
+  if (!sound || sound === 'none') {
+    return;
+  }
+  if (volume === 0) {
+    return;
+  }
+  if (!notificationAudioUnlocked) {
+    if (!audioUnlockWarningShown) {
+      console.warn('[Digital Signage audio] Skipping playback: interact with the display to enable audio');
+      audioUnlockWarningShown = true;
+    }
     return;
   }
 
   const audioContext = getNotificationAudioContext();
-  if (!audioContext || audioContext.state !== 'running') {
+  if (!audioContext) {
+    return;
+  }
+  if (audioContext.state !== 'running') {
     return;
   }
 
-  const soundPresets = {
-    chime: [
-      {frequency: 659.25, offset: 0, duration: 0.18},
-      {frequency: 783.99, offset: 0.12, duration: 0.24}
-    ],
-    double: [
-      {frequency: 880, offset: 0, duration: 0.14},
-      {frequency: 880, offset: 0.2, duration: 0.14}
-    ],
-    bell: [
-      {frequency: 880, offset: 0, duration: 0.55},
-      {frequency: 1318.51, offset: 0.02, duration: 0.42}
-    ]
-  };
-  const notes = soundPresets[sound] || soundPresets.chime;
-  const startTime = audioContext.currentTime;
+  if (sound === 'custom') {
+    const soundUrl = config?.messageSoundUrl;
+    if (!soundUrl) {
+      console.warn('[Digital Signage audio] Custom sound URL is missing');
+      return;
+    }
 
-  notes.forEach((note) => {
-    const oscillator = audioContext.createOscillator();
-    const gainNode = audioContext.createGain();
-    const noteStart = startTime + note.offset;
-    const noteEnd = noteStart + note.duration;
+    try {
+      if (customNotificationAudioUrl !== soundUrl) {
+        const response = await fetch(soundUrl, {cache: 'no-store'});
+        if (!response.ok) {
+          console.warn('[Digital Signage audio] Custom sound request failed:', response.status);
+          return;
+        }
+        customNotificationAudioBuffer = await audioContext.decodeAudioData(await response.arrayBuffer());
+        customNotificationAudioUrl = soundUrl;
+      }
 
-    oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(note.frequency, noteStart);
-    gainNode.gain.setValueAtTime(0.0001, noteStart);
-    gainNode.gain.exponentialRampToValueAtTime(0.12, noteStart + 0.02);
-    gainNode.gain.exponentialRampToValueAtTime(0.0001, noteEnd);
-    oscillator.connect(gainNode);
-    gainNode.connect(audioContext.destination);
-    oscillator.start(noteStart);
-    oscillator.stop(noteEnd);
-  });
+      const source = audioContext.createBufferSource();
+      const gainNode = audioContext.createGain();
+      gainNode.gain.value = soundPlayer.normalizeVolume(config?.messageSoundVolume);
+      source.buffer = customNotificationAudioBuffer;
+      source.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      source.start();
+    } catch (error) {
+      console.warn('Custom notification sound could not be played:', error);
+    }
+    return;
+  }
+
+  try {
+    soundPlayer.play(sound, audioContext, config?.messageSoundVolume);
+  } catch (error) {
+    console.warn('[Digital Signage audio] Built-in notification sound could not be played:', error);
+  }
 }
 
 function applyRuntimeConfig() {
@@ -524,7 +567,7 @@ async function pollInstantMessages() {
     : `${API_BASE}/messages`;
 
   try {
-    const response = await fetch(messageUrl);
+    const response = await fetch(messageUrl, {cache: 'no-store'});
     if (!response.ok) {
       return;
     }
@@ -547,7 +590,9 @@ async function pollInstantMessages() {
     const safeDuration = Number.isFinite(duration) ? duration : 15;
 
     latestInstantMessageId = nextMessage.id;
-    playInstantMessageSound();
+    if (nextMessage.playSound !== false) {
+      playInstantMessageSound();
+    }
     showInstantMessage(nextMessage.message, safeDuration);
   } catch (error) {
     console.warn('Instant message polling error:', error);

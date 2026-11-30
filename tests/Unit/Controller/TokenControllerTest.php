@@ -35,7 +35,12 @@ class TokenControllerTest extends TestCase {
         $this->presetMapper = $this->createMock(PresetMapper::class);
         $this->presetService = $this->createMock(PresetService::class);
         $this->urlGenerator = $this->createMock(IURLGenerator::class);
-        $this->urlGenerator->method('linkToRouteAbsolute')->willReturn('https://example.test/display');
+        $this->urlGenerator->method('linkToRouteAbsolute')->willReturnCallback(
+            static function (string $route, array $parameters = []): string {
+                $token = $parameters['controlToken'] ?? $parameters['token'] ?? '';
+                return 'https://example.test/' . $route . '/' . $token;
+            }
+        );
 
         $this->presetService->method('ensureDefaultPreset');
         $this->presetMapper->method('findForUser')->willReturn(null);
@@ -72,6 +77,10 @@ class TokenControllerTest extends TestCase {
         $response = $this->controller->list();
 
         $this->assertInstanceOf(JSONResponse::class, $response);
+        $this->assertSame(
+            'https://example.test/digitalsignage.control.sendMessage/test-control-token',
+            $response->getData()[0]['messageUrl']
+        );
     }
 
     private function ownedDisplay(int $id, ?string $slug = null): Token {
