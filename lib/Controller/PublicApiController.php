@@ -3,6 +3,7 @@ namespace OCA\DigitalSignage\Controller;
 
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Http\StreamResponse;
 use OCP\AppFramework\Http\ContentSecurityPolicy;
 use OCP\IRequest;
@@ -21,8 +22,12 @@ use OCP\L10N\IFactory;
 use OCP\IURLGenerator;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\Files\File;
+use OCP\Files\Folder;
 
 class PublicApiController extends Controller {
+    private const ALLOWED_MEDIA_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'webm', 'mov', 'mkv'];
+
     private $config;
     private $rootFolder;
     private $calendarManager;
@@ -417,7 +422,7 @@ class PublicApiController extends Controller {
             }
 
             $images = [];
-            $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'webm', 'mov', 'mkv'];
+            $allowedExtensions = self::ALLOWED_MEDIA_EXTENSIONS;
             $videoExtensions = ['mp4', 'webm', 'mov', 'mkv'];
             $this->collectMediaFiles(
                 $folder,
@@ -474,34 +479,58 @@ class PublicApiController extends Controller {
      */
     #[PublicPage]
     #[NoCSRFRequired]
-    public function getImage(string $token): StreamResponse {
+    public function getImage(string $token): Response {
         $display = $this->validateToken($token);
         if (!$display) {
-            http_response_code(403);
-            die('Invalid token');
+            return new JSONResponse(['error' => 'Invalid token'], 403);
         }
 
         try {
             $fileId = $this->request->getParam('id');
+            if ((!is_int($fileId) && !is_string($fileId))
+                || !ctype_digit((string)$fileId)
+                || (int)$fileId < 1) {
+                return new JSONResponse(['error' => 'Invalid file ID'], 400);
+            }
 
-            if (empty($fileId)) {
-                http_response_code(400);
-                die('Missing file ID');
+            $effectiveConfig = $this->displayConfigService->getEffectiveConfig($display);
+            $imageFolder = $effectiveConfig['imageFolder'] ?? '';
+            if (!is_string($imageFolder) || $imageFolder === '') {
+                return new JSONResponse(['error' => 'No image folder configured'], 404);
             }
 
             $userFolder = $this->rootFolder->getUserFolder($display->getUserId());
-            $files = $userFolder->getById((int)$fileId);
-
-            if (empty($files)) {
-                http_response_code(404);
-                die('File not found');
+            try {
+                $folder = $userFolder->get($imageFolder);
+            } catch (\OCP\Files\NotFoundException $e) {
+                return new JSONResponse(['error' => 'Image folder not found'], 404);
             }
 
-            $file = $files[0];
+            if (!$folder instanceof Folder) {
+                return new JSONResponse(['error' => 'Image folder is not a folder'], 404);
+            }
 
-            if (!($file instanceof \OCP\Files\File)) {
-                http_response_code(400);
-                die('Not a file');
+            $recursive = ($effectiveConfig['recursiveMedia'] ?? false) === true;
+            $file = null;
+            foreach ($userFolder->getById((int)$fileId) as $candidate) {
+                if (!$candidate instanceof File || !$folder->isSubNode($candidate)) {
+                    continue;
+                }
+
+                if (!$recursive && $candidate->getParent()->getId() !== $folder->getId()) {
+                    continue;
+                }
+
+                if (!in_array(strtolower($candidate->getExtension()), self::ALLOWED_MEDIA_EXTENSIONS, true)) {
+                    continue;
+                }
+
+                $file = $candidate;
+                break;
+            }
+
+            if ($file === null) {
+                return new JSONResponse(['error' => 'File not found'], 404);
             }
 
             $response = new StreamResponse($file->fopen('r'));
@@ -511,8 +540,7 @@ class PublicApiController extends Controller {
 
             return $response;
         } catch (\Exception $e) {
-            http_response_code(500);
-            die('Error: ' . $e->getMessage());
+            return new JSONResponse(['error' => 'Unable to retrieve image'], 500);
         }
     }
 }
