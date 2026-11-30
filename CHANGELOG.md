@@ -11,11 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Short URLs for displays, e.g. `/apps/digitalsignage/s/lobby`, so a display can be opened by typing a short address on a TV remote. Set it in the display's edit form. The README shows how to serve it as `/signage/lobby` with a web server redirect, since Nextcloud doesn't allow apps to register root URLs.
+- **Short URLs for displays** (#36): Assign a unique, easy-to-type slug to a display and redirect it to the full view URL. The README documents optional web-server redirects for root paths such as `/signage/lobby`.
+- **Nextcloud controller attributes** (#37): Added PHP attributes alongside existing docblock annotations to prevent deprecation warnings on newer Nextcloud releases while retaining compatibility with older supported versions.
 
 ### Security
 
 - Public display tokens can only stream supported media files from the active preset's configured media folder, respecting its recursive media setting.
+
+### Contributors
+
+- Thanks to [@ringe](https://github.com/ringe) for contributing both the short URL feature (#36) and the controller-attribute updates (#37).
 
 ## [0.9.3] - 2026-11-10
 
