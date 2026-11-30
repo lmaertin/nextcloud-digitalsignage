@@ -166,6 +166,8 @@ Without pretty URLs, redirect to `/index.php/apps/digitalsignage/s/$1` instead. 
 
 A short URL is easy to guess. Anyone who guesses it can view the display, the same as with the full view URL. Leave the field empty on displays that show sensitive content. Failed lookups are throttled by Nextcloud's brute force protection.
 
+The public image API only streams supported media files from the active preset's configured folder, and includes subfolders only when recursive media is enabled. A public view URL cannot be used to retrieve unrelated files from the display owner's account.
+
 ### Display View
 
 The public display URL opens a full-screen view without login. This can be opened on a Raspberry Pi, Android tablet, or other device in kiosk mode.

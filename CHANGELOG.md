@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Short URLs for displays, e.g. `/apps/digitalsignage/s/lobby`, so a display can be opened by typing a short address on a TV remote. Set it in the display's edit form. The README shows how to serve it as `/signage/lobby` with a web server redirect, since Nextcloud doesn't allow apps to register root URLs.
 
+### Security
+
+- Public display tokens can only stream supported media files from the active preset's configured media folder, respecting its recursive media setting.
+
 ## [0.9.3] - 2026-11-10
 
 ### Added
