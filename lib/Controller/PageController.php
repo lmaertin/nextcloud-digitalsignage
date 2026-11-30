@@ -2,6 +2,7 @@
 namespace OCA\DigitalSignage\Controller;
 
 use OCA\DigitalSignage\Util\TextSizeConfig;
+use OCA\DigitalSignage\Service\NotificationSoundService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
@@ -16,6 +17,7 @@ class PageController extends Controller {
     private $userId;
     private $l10nFactory;
     private $urlGenerator;
+    private NotificationSoundService $notificationSoundService;
 
     public function __construct(
         string $AppName,
@@ -23,12 +25,14 @@ class PageController extends Controller {
         IConfig $config,
         IFactory $l10nFactory,
         IURLGenerator $urlGenerator,
+        NotificationSoundService $notificationSoundService,
         ?string $userId
     ) {
         parent::__construct($AppName, $request);
         $this->config = $config;
         $this->l10nFactory = $l10nFactory;
         $this->urlGenerator = $urlGenerator;
+        $this->notificationSoundService = $notificationSoundService;
         $this->userId = $userId;
     }
 
@@ -62,6 +66,13 @@ class PageController extends Controller {
             : null;
 
         // Load current settings for display in the form
+        $messageSound = $this->getMessageSound();
+        $messageSoundOwnerId = $this->config->getAppValue('digitalsignage', 'message_sound_owner_id', '');
+        $messageSoundFileId = (int)$this->config->getAppValue('digitalsignage', 'message_sound_file_id', '0');
+        $messageSoundFile = $messageSoundOwnerId !== '' && $messageSoundFileId > 0
+            ? $this->notificationSoundService->findById($messageSoundOwnerId, $messageSoundFileId)
+            : null;
+
         $params = [
             'l10n' => $this->l10nFactory->get('digitalsignage', $this->resolveAppLanguage($userLanguage, $userLocale)),
             'url_generator' => $this->urlGenerator,
@@ -88,7 +99,10 @@ class PageController extends Controller {
             'message_font_size' => $this->config->getAppValue('digitalsignage', 'message_font_size', '1.0'),
             'message_width_percent' => $this->config->getAppValue('digitalsignage', 'message_width_percent', '88'),
             'message_position' => $this->config->getAppValue('digitalsignage', 'message_position', 'top'),
-            'message_sound' => $this->getMessageSound(),
+            'message_sound' => $messageSound,
+            'message_sound_volume' => $this->config->getAppValue('digitalsignage', 'message_sound_volume', '100'),
+            'message_sound_file_name' => $messageSoundFile !== null ? $messageSoundFile->getName() : '',
+            'message_sound_file_missing' => $messageSound === 'custom' && ($messageSoundOwnerId !== '' || $messageSoundFileId > 0) && $messageSoundFile === null,
             'custom_css' => $this->config->getAppValue('digitalsignage', 'custom_css', ''),
         ];
 

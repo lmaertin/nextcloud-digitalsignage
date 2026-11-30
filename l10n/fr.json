@@ -213,7 +213,27 @@
         "Show only": "Afficher uniquement",
         "is exactly": "est exactement",
         "starts/ends with": "commence/se termine par",
-        "contains": "contient"
+        "contains": "contient",
+        "Control commands": "Commandes de contrôle",
+        "Preset cURL": "cURL du préréglage",
+        "Message cURL": "cURL du message",
+        "Copy preset cURL": "Copier le cURL du préréglage",
+        "Copy message cURL": "Copier le cURL du message",
+        "Notification volume": "Volume des notifications",
+        "Custom sound file": "Fichier sonore personnalisé",
+        "Choose sound file": "Choisir un fichier sonore",
+        "Preview": "Aperçu",
+        "Selected sound file is unavailable.": "Le fichier sonore sélectionné est indisponible.",
+        "No custom sound selected.": "Aucun son personnalisé sélectionné.",
+        "Select an MP3 or WAV file for the custom sound.": "Sélectionnez un fichier MP3 ou WAV pour le son personnalisé.",
+        "The Nextcloud file picker is unavailable.": "Le sélecteur de fichiers Nextcloud est indisponible.",
+        "The selected sound could not be played.": "Le son sélectionné n'a pas pu être lu.",
+        "Supported formats: MP3 and WAV. Choose a sound appropriate for your audience.": "Formats pris en charge : MP3 et WAV. Choisissez un son adapté à votre public.",
+        "If audio is blocked, click the public display once. Unattended kiosks need an autoplay browser policy.": "Si le son est bloqué, cliquez une fois sur l'écran public. Les bornes sans surveillance nécessitent une politique de lecture automatique du navigateur.",
+        "Error loading tokens": "Erreur lors du chargement des jetons",
+        "Please enter a name for the token": "Veuillez saisir un nom pour le jeton",
+        "Press Enter to search. Location data provided by": "Appuyez sur Entrée pour rechercher. Données de localisation fournies par",
+        "Fill the screen with media, without margins or rounded corners; weather and calendar are hidden": "Remplir l'écran avec les médias, sans marges ni coins arrondis ; la météo et le calendrier sont masqués"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

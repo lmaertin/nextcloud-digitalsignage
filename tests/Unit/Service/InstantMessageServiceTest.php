@@ -19,6 +19,8 @@ class InstantMessageServiceTest extends TestCase {
                 $this->callback(static function ($value): bool {
                     return is_array($value)
                         && isset($value['id'], $value['message'], $value['duration'], $value['expiresAt'])
+                        && array_key_exists('playSound', $value)
+                        && $value['playSound'] === null
                         && $value['message'] === 'Maintenance starts now'
                         && $value['duration'] === 15;
                 }),
@@ -35,6 +37,26 @@ class InstantMessageServiceTest extends TestCase {
         $this->assertSame(15, $result['duration']);
         $this->assertIsString($result['id']);
         $this->assertGreaterThanOrEqual(time() + 14, $result['expiresAt']);
+        $this->assertNull($result['playSound']);
+    }
+
+    public function testStoreMessagePreservesSoundOverride(): void {
+        $cache = $this->createMock(ICache::class);
+        $cache->expects($this->once())
+            ->method('set')
+            ->with(
+                'display-7',
+                $this->callback(static fn ($value): bool => is_array($value) && $value['playSound'] === false),
+                75
+            );
+
+        $cacheFactory = $this->createMock(ICacheFactory::class);
+        $cacheFactory->method('createDistributed')->willReturn($cache);
+
+        $service = new InstantMessageService($cacheFactory);
+        $result = $service->storeMessage(7, 'Silent reminder', 15, false);
+
+        $this->assertFalse($result['playSound']);
     }
 
     public function testStoreMessageRejectsHtml(): void {
@@ -66,6 +88,7 @@ class InstantMessageServiceTest extends TestCase {
             'message' => 'Test',
             'duration' => 15,
             'expiresAt' => time() + 30,
+            'playSound' => false,
         ]);
 
         $cacheFactory = $this->createMock(ICacheFactory::class);
@@ -78,6 +101,25 @@ class InstantMessageServiceTest extends TestCase {
         $this->assertSame('abc123', $result['nextSince']);
     }
 
+    public function testPollMessagesReturnsSoundOverride(): void {
+        $cache = $this->createMock(ICache::class);
+        $cache->method('get')->with('display-2')->willReturn([
+            'id' => 'abc123',
+            'message' => 'Silent reminder',
+            'duration' => 15,
+            'expiresAt' => time() + 30,
+            'playSound' => false,
+        ]);
+
+        $cacheFactory = $this->createMock(ICacheFactory::class);
+        $cacheFactory->method('createDistributed')->willReturn($cache);
+
+        $service = new InstantMessageService($cacheFactory);
+        $result = $service->pollMessages(2, null);
+
+        $this->assertFalse($result['messages'][0]['playSound']);
+    }
+
     public function testPollMessagesDoesNotExtendMessageLifetime(): void {
         $cache = $this->createMock(ICache::class);
         $cache->method('get')->with('display-4')->willReturn([
@@ -85,6 +127,7 @@ class InstantMessageServiceTest extends TestCase {
             'message' => 'Closing soon',
             'duration' => 60,
             'expiresAt' => time() + 2,
+            'playSound' => null,
         ]);
 
         $cacheFactory = $this->createMock(ICacheFactory::class);

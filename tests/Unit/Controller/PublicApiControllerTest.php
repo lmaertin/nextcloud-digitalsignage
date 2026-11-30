@@ -9,6 +9,7 @@ use OCA\DigitalSignage\Db\Token;
 use OCA\DigitalSignage\Db\TokenMapper;
 use OCA\DigitalSignage\Service\DisplayConfigService;
 use OCA\DigitalSignage\Service\InstantMessageService;
+use OCA\DigitalSignage\Service\NotificationSoundService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
@@ -70,6 +71,60 @@ class PublicApiControllerTest extends TestCase {
         $this->assertSame(200, $response->getStatus());
         $this->assertCount(1, $response->getData()['messages']);
         $this->assertSame('next-message', $response->getData()['nextSince']);
+        $this->assertSame('no-store', $response->getHeaders()['Cache-Control']);
+    }
+
+    public function testGetMessageSoundReturnsNotFoundWhenSelectedFileWasDeleted(): void {
+        $request = $this->createMock(IRequest::class);
+        $tokenMapper = $this->createMock(TokenMapper::class);
+        $tokenMapper->method('findByToken')->with('public-token')->willReturn(new Token());
+
+        $config = $this->createMock(IConfig::class);
+        $config->method('getAppValue')->willReturnMap([
+            ['digitalsignage', 'message_sound', 'none', 'custom'],
+            ['digitalsignage', 'message_sound_owner_id', '', 'sound-owner'],
+            ['digitalsignage', 'message_sound_file_id', '0', '42'],
+        ]);
+
+        $notificationSoundService = $this->createMock(NotificationSoundService::class);
+        $notificationSoundService->expects($this->once())
+            ->method('findById')
+            ->with('sound-owner', 42)
+            ->willReturn(null);
+
+        $controller = $this->createController(
+            $request,
+            $tokenMapper,
+            $this->createMock(InstantMessageService::class),
+            null,
+            null,
+            $notificationSoundService,
+            $config
+        );
+        $response = $controller->getMessageSound('public-token');
+
+        $this->assertSame(404, $response->getStatus());
+    }
+
+    public function testGetMessageSoundRejectsInvalidDisplayToken(): void {
+        $request = $this->createMock(IRequest::class);
+        $tokenMapper = $this->createMock(TokenMapper::class);
+        $tokenMapper->method('findByToken')->with('invalid-token')->willReturn(null);
+
+        $notificationSoundService = $this->createMock(NotificationSoundService::class);
+        $notificationSoundService->expects($this->never())->method('findById');
+
+        $controller = $this->createController(
+            $request,
+            $tokenMapper,
+            $this->createMock(InstantMessageService::class),
+            null,
+            null,
+            $notificationSoundService
+        );
+        $response = $controller->getMessageSound('invalid-token');
+
+        $this->assertSame(403, $response->getStatus());
     }
 
     public function testGetImageStreamsMediaFromConfiguredFolder(): void {
@@ -168,12 +223,14 @@ class PublicApiControllerTest extends TestCase {
         TokenMapper $tokenMapper,
         InstantMessageService $instantMessageService,
         ?IRootFolder $rootFolder = null,
-        ?DisplayConfigService $displayConfigService = null
+        ?DisplayConfigService $displayConfigService = null,
+        ?NotificationSoundService $notificationSoundService = null,
+        ?IConfig $config = null
     ): PublicApiController {
         return new PublicApiController(
             'digitalsignage',
             $request,
-            $this->createMock(IConfig::class),
+            $config ?? $this->createMock(IConfig::class),
             $rootFolder ?? $this->createMock(IRootFolder::class),
             $this->createMock(ICalendarManager::class),
             $tokenMapper,
@@ -184,7 +241,8 @@ class PublicApiControllerTest extends TestCase {
             $this->createMock(IUserConfig::class),
             $this->createMock(IUserManager::class),
             $this->createMock(IURLGenerator::class),
-            $instantMessageService
+            $instantMessageService,
+            $notificationSoundService ?? $this->createMock(NotificationSoundService::class)
         );
     }
 }

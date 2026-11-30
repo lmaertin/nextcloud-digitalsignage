@@ -21,7 +21,7 @@ class InstantMessageService {
         $this->cache = $cacheFactory->createDistributed(self::CACHE_NAMESPACE);
     }
 
-    public function storeMessage(int $displayId, string $message, int $duration): array {
+    public function storeMessage(int $displayId, string $message, int $duration, ?bool $playSound = null): array {
         $normalizedMessage = trim($message);
         if ($normalizedMessage === '') {
             throw new \InvalidArgumentException('Message must not be empty');
@@ -47,6 +47,7 @@ class InstantMessageService {
             'message' => $normalizedMessage,
             'duration' => $duration,
             'expiresAt' => $expiresAt,
+            'playSound' => $playSound,
         ];
 
         $ttl = $duration + self::CACHE_SAFETY_WINDOW_SECONDS;
@@ -65,6 +66,9 @@ class InstantMessageService {
         $message = isset($payload['message']) && is_string($payload['message']) ? $payload['message'] : null;
         $duration = isset($payload['duration']) ? (int)$payload['duration'] : self::DEFAULT_DURATION_SECONDS;
         $expiresAt = isset($payload['expiresAt']) ? (int)$payload['expiresAt'] : 0;
+        $playSound = isset($payload['playSound']) && is_bool($payload['playSound'])
+            ? $payload['playSound']
+            : null;
 
         if ($id === null || $message === null || $expiresAt <= time()) {
             $this->cache->remove($this->getDisplayCacheKey($displayId));
@@ -83,6 +87,7 @@ class InstantMessageService {
                 'message' => $message,
                 'duration' => min($remainingDuration, max(self::MIN_DURATION_SECONDS, min(self::MAX_DURATION_SECONDS, $duration))),
                 'expiresAt' => $expiresAt,
+                'playSound' => $playSound,
             ]],
             'nextSince' => $id,
         ];

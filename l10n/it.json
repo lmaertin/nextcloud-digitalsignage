@@ -213,7 +213,27 @@
         "Show only": "Mostra solo",
         "is exactly": "è esattamente",
         "starts/ends with": "inizia/finisce con",
-        "contains": "contiene"
+        "contains": "contiene",
+        "Control commands": "Comandi di controllo",
+        "Preset cURL": "cURL del preset",
+        "Message cURL": "cURL del messaggio",
+        "Copy preset cURL": "Copia cURL del preset",
+        "Copy message cURL": "Copia cURL del messaggio",
+        "Notification volume": "Volume delle notifiche",
+        "Custom sound file": "File audio personalizzato",
+        "Choose sound file": "Scegli file audio",
+        "Preview": "Anteprima",
+        "Selected sound file is unavailable.": "Il file audio selezionato non è disponibile.",
+        "No custom sound selected.": "Nessun suono personalizzato selezionato.",
+        "Select an MP3 or WAV file for the custom sound.": "Seleziona un file MP3 o WAV per il suono personalizzato.",
+        "The Nextcloud file picker is unavailable.": "Il selettore di file di Nextcloud non è disponibile.",
+        "The selected sound could not be played.": "Impossibile riprodurre il suono selezionato.",
+        "Supported formats: MP3 and WAV. Choose a sound appropriate for your audience.": "Formati supportati: MP3 e WAV. Scegli un suono adatto al tuo pubblico.",
+        "If audio is blocked, click the public display once. Unattended kiosks need an autoplay browser policy.": "Se l'audio è bloccato, fai clic una volta sul display pubblico. I chioschi non presidiati richiedono un criterio di riproduzione automatica del browser.",
+        "Error loading tokens": "Errore durante il caricamento dei token",
+        "Please enter a name for the token": "Inserisci un nome per il token",
+        "Press Enter to search. Location data provided by": "Premi Invio per cercare. Dati di posizione forniti da",
+        "Fill the screen with media, without margins or rounded corners; weather and calendar are hidden": "Riempi lo schermo con i contenuti multimediali, senza margini o angoli arrotondati; meteo e calendario sono nascosti"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

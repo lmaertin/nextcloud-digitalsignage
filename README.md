@@ -6,7 +6,7 @@ A Nextcloud app for displaying digital info monitors with calendar events and me
 
 Short App Store summary: Public information screens for Nextcloud with calendars, event descriptions, weather, media slideshows (images & videos), presets and remote switching.
 
-Current release: **0.9.0**
+Current release: **0.9.5**
 
 ![Digital Signage Display](img/screenshot-display.png)
 
@@ -28,7 +28,7 @@ Current release: **0.9.0**
 - **Display and control tokens**: Separate public view token and control token per display
 - **Remote preset switching**: Activate presets through the control API without opening the settings UI
 - **Instant display messages**: Show short-lived overlay messages per display via API without interrupting slideshow, weather or calendar widgets
-- **Notification sound**: Play a short configurable sound when a new instant message appears
+- **Notification sound**: Play a built-in tone or an MP3/WAV file selected from Nextcloud Files when a new instant message appears
 - **Multi-language support**: English, German (informal/formal), French, Dutch, Spanish, Italian and Norwegian Bokmål translations
 - **Per-display settings**: Configure the display name, timezone, weather location and active preset independently
 
@@ -83,7 +83,7 @@ Instant messages are delivered to one display at a time. The control token is us
    - Colors can be reset to defaults with one click
 
    **Instant Message Styling:**
-   - **Notification sound**: Choose Disabled, Chime, Bell or Double beep for new instant messages; browsers may require an initial interaction with the display before audio can play
+   - **Notification sound**: Choose Disabled, Chime, Bell, Double beep or an MP3/WAV file from Nextcloud Files. Confirming the file picker without a file selected clears the custom file; select a file or another sound option before saving. Use **Preview** to listen to a built-in tone or the selected file before saving. Adjust playback volume from 0 to 100%; the setting applies to built-in and custom sounds but does not normalize or boost quiet source files. MP3 offers the broadest browser support; WAV is suitable for short sounds but uses more bandwidth. File size and duration are not limited. The selected file is served to public displays, so choose audio suitable for that audience. The file is not copied; if it is deleted or becomes unavailable, messages continue to display without sound. Interact once with the public display after loading to enable sound; for unattended kiosks, allow autoplay for that site in the browser policy.
 
    **Content Sources:**
    - **Text Sizes**: Configure display, clock, weather and calendar typography per text class
@@ -135,6 +135,8 @@ Instant messages are delivered to one display at a time. The control token is us
 4. Copy the generated view URL and open it on your display device (kiosk mode recommended)
 5. Optionally copy the control token for remote preset switching
 6. Select the active preset for that display in the admin UI
+
+The display entry also has compact **Preset cURL** and **Message cURL** buttons that copy ready-to-edit commands for its control token.
 
 ![Token Management](img/screenshot-tokens.png)
 
@@ -197,6 +199,33 @@ On small or portrait displays, the layout falls back to a vertical arrangement w
 - Enable "Auto-prompt for fullscreen" in settings for automatic fullscreen activation
 - Use browser kiosk mode for dedicated displays (e.g., `chromium-browser --kiosk --app=URL`)
 - Fullscreen button auto-hides after 5 seconds of inactivity and reappears on mouse movement
+
+#### Allowing notification audio without a user interaction
+
+Browsers may block audio autoplay until someone interacts with the public display. For an unattended Chrome/Chromium kiosk, configure the browser to allow autoplay for the display site:
+
+1. Find the origin of the public display URL, such as `https://nextcloud.example.org` (do not include the display token).
+2. Set Chrome's `AutoplayAllowlist` policy to that origin. For example:
+
+   ```json
+   {
+     "AutoplayAllowlist": [
+       "https://nextcloud.example.org"
+     ]
+   }
+   ```
+
+   Apply the policy through your browser/device management system, such as Chrome Enterprise, Group Policy or an MDM profile. `AutoplayAllowlist` is narrower than setting `AutoplayAllowed` to `true`, which allows autoplay on all sites. If the Nextcloud origin also hosts unrelated sites, use a matching URL path pattern where supported. See Google's [URL pattern format](https://chromeenterprise.google/policies/url-patterns/).
+
+3. Reopen the display tab after applying the policy. Chrome applies policy changes to newly opened tabs; check `chrome://policy` to confirm that the policy is active.
+
+For a dedicated, unmanaged Chromium kiosk, the startup flag `--autoplay-policy=no-user-gesture-required` is another option, for example:
+
+```bash
+chromium-browser --kiosk --app="YOUR_PUBLIC_DISPLAY_URL" --autoplay-policy=no-user-gesture-required
+```
+
+This flag affects the whole browser instance, so use it only for a dedicated signage kiosk. See Google's [AutoplayAllowed](https://chromeenterprise.google/policies/#AutoplayAllowed) and [AutoplayAllowlist](https://chromeenterprise.google/policies/#AutoplayAllowlist) policy references.
 
 ### Presets and Displays
 
@@ -380,6 +409,8 @@ Request body:
    Plain-text message (max 500 characters).
 - `duration` (integer seconds, optional, default `15`)
    Display duration. Allowed range: `5` to `300` seconds.
+- `playSound` (boolean, optional)
+   `false` suppresses the sound for this message only. If omitted or `true`, the display follows the global notification sound setting; a globally disabled sound remains disabled.
 
 Request body:
 
@@ -402,7 +433,7 @@ Instant message example:
 ```bash
 curl -X POST \
    -H "Content-Type: application/json" \
-   -d '{"message":"The meeting room is reserved until 16:00.","duration":15}' \
+   -d '{"message":"The meeting room is reserved until 16:00.","duration":15,"playSound":true}' \
    "https://example.com/index.php/apps/digitalsignage/api/control/<control-token>/message"
 ```
 

@@ -213,7 +213,27 @@
         "Show only": "Mostrar solo",
         "is exactly": "es exactamente",
         "starts/ends with": "empieza/termina con",
-        "contains": "contiene"
+        "contains": "contiene",
+        "Control commands": "Comandos de control",
+        "Preset cURL": "cURL de preajuste",
+        "Message cURL": "cURL de mensaje",
+        "Copy preset cURL": "Copiar cURL de preajuste",
+        "Copy message cURL": "Copiar cURL de mensaje",
+        "Notification volume": "Volumen de notificación",
+        "Custom sound file": "Archivo de sonido personalizado",
+        "Choose sound file": "Elegir archivo de sonido",
+        "Preview": "Vista previa",
+        "Selected sound file is unavailable.": "El archivo de sonido seleccionado no está disponible.",
+        "No custom sound selected.": "No se ha seleccionado ningún sonido personalizado.",
+        "Select an MP3 or WAV file for the custom sound.": "Selecciona un archivo MP3 o WAV para el sonido personalizado.",
+        "The Nextcloud file picker is unavailable.": "El selector de archivos de Nextcloud no está disponible.",
+        "The selected sound could not be played.": "No se pudo reproducir el sonido seleccionado.",
+        "Supported formats: MP3 and WAV. Choose a sound appropriate for your audience.": "Formatos compatibles: MP3 y WAV. Elige un sonido adecuado para tu público.",
+        "If audio is blocked, click the public display once. Unattended kiosks need an autoplay browser policy.": "Si el audio está bloqueado, haz clic una vez en la pantalla pública. Los quioscos sin supervisión necesitan una política de reproducción automática en el navegador.",
+        "Error loading tokens": "Error al cargar los tokens",
+        "Please enter a name for the token": "Introduce un nombre para el token",
+        "Press Enter to search. Location data provided by": "Pulsa Intro para buscar. Datos de ubicación proporcionados por",
+        "Fill the screen with media, without margins or rounded corners; weather and calendar are hidden": "Llenar la pantalla con contenido multimedia, sin márgenes ni esquinas redondeadas; se ocultan el tiempo y el calendario"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

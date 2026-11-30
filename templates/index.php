@@ -191,15 +191,47 @@ $assetVersion = static fn (string $relativePath): string => (string)@filemtime(_
             <div class="ds-message-preview-screen" id="message-style-preview-screen">
               <div class="ds-message-preview-bubble" id="message-style-preview-bubble"><?php p($l->t('Live preview: the meeting room is reserved until 16:00.')); ?></div>
             </div>
-            <div class="ds-form-group ds-form-group-full">
-              <label for="message_sound" class="ds-label"><?php p($l->t('Notification sound')); ?></label>
-              <select id="message_sound" name="message_sound" class="ds-input">
-                <option value="none" <?php if (($_['message_sound'] ?? 'none') === 'none') p('selected'); ?>><?php p($l->t('Disabled')); ?></option>
-                <option value="chime" <?php if (($_['message_sound'] ?? 'none') === 'chime') p('selected'); ?>><?php p($l->t('Chime')); ?></option>
-                <option value="double" <?php if (($_['message_sound'] ?? 'none') === 'double') p('selected'); ?>><?php p($l->t('Double beep')); ?></option>
-                <option value="bell" <?php if (($_['message_sound'] ?? 'none') === 'bell') p('selected'); ?>><?php p($l->t('Bell')); ?></option>
-              </select>
-              <span class="ds-hint"><?php p($l->t('Choose the sound played when a new message appears. The browser may require one interaction with the display first.')); ?></span>
+            <div class="ds-form-grid ds-form-grid-compact">
+              <div class="ds-form-group ds-form-group-full ds-notification-sound-select">
+                <label for="message_sound" class="ds-label"><?php p($l->t('Notification sound')); ?></label>
+                <div class="ds-input-row ds-notification-sound-select-row">
+                  <select id="message_sound" name="message_sound" class="ds-input">
+                    <option value="none" <?php if (($_['message_sound'] ?? 'none') === 'none') p('selected'); ?>><?php p($l->t('Disabled')); ?></option>
+                    <option value="chime" <?php if (($_['message_sound'] ?? 'none') === 'chime') p('selected'); ?>><?php p($l->t('Chime')); ?></option>
+                    <option value="double" <?php if (($_['message_sound'] ?? 'none') === 'double') p('selected'); ?>><?php p($l->t('Double beep')); ?></option>
+                    <option value="bell" <?php if (($_['message_sound'] ?? 'none') === 'bell') p('selected'); ?>><?php p($l->t('Bell')); ?></option>
+                    <option value="custom" <?php if (($_['message_sound'] ?? 'none') === 'custom') p('selected'); ?>><?php p($l->t('Custom sound file')); ?></option>
+                  </select>
+                  <button type="button" id="preview-message-sound-btn" class="button ds-button-compact" data-has-saved-sound="<?php p(!empty($_['message_sound_file_name']) && empty($_['message_sound_file_missing']) ? 'true' : 'false'); ?>" <?php if (($_['message_sound'] ?? 'none') === 'none' || (($_['message_sound'] ?? 'none') === 'custom' && (empty($_['message_sound_file_name']) || !empty($_['message_sound_file_missing'])))) p('disabled'); ?>><?php p($l->t('Preview')); ?></button>
+                </div>
+                <span id="message-sound-preview-status" class="ds-hint" aria-live="polite"></span>
+              </div>
+              <span class="ds-hint ds-form-group-full"><?php p($l->t('If audio is blocked, click the public display once. Unattended kiosks need an autoplay browser policy.')); ?></span>
+              <input type="hidden" id="message_sound_file_path" value="" />
+              <input type="hidden" id="message_sound_clear_file" value="0" />
+              <div id="custom-sound-controls" class="ds-form-group-full ds-object-editor ds-notification-sound-controls" <?php if (($_['message_sound'] ?? 'none') !== 'custom') p('hidden'); ?>>
+                <h6 class="ds-settings-group-title"><?php p($l->t('Custom sound file')); ?></h6>
+                <p class="ds-settings-group-subtitle"><?php p($l->t('Supported formats: MP3 and WAV. Choose a sound appropriate for your audience.')); ?></p>
+                <div class="ds-input-row ds-notification-sound-file-row">
+                  <button type="button" id="choose-message-sound-btn" class="button ds-button-compact"><?php p($l->t('Choose sound file')); ?></button>
+                  <span id="message-sound-file-status" class="ds-hint ds-notification-sound-status" aria-live="polite">
+                    <?php if (!empty($_['message_sound_file_missing'])): ?>
+                      <?php p($l->t('Selected sound file is unavailable.')); ?>
+                    <?php elseif (!empty($_['message_sound_file_name'])): ?>
+                      <?php p($_['message_sound_file_name']); ?>
+                    <?php else: ?>
+                      <?php p($l->t('No custom sound selected.')); ?>
+                    <?php endif; ?>
+                  </span>
+                </div>
+              </div>
+              <div class="ds-form-group ds-form-group-full">
+                <label for="message_sound_volume" class="ds-label">
+                  <?php p($l->t('Notification volume')); ?>
+                  <span id="message-sound-volume-value" class="ds-hint"><?php p($_['message_sound_volume'] ?? '100'); ?>%</span>
+                </label>
+                <input type="range" id="message_sound_volume" name="message_sound_volume" min="0" max="100" step="1" value="<?php p($_['message_sound_volume'] ?? '100'); ?>" class="ds-input ds-range" />
+              </div>
             </div>
             <div class="ds-subsection-actions ds-subsection-actions-end">
               <button type="button" id="reset-message-style-btn" class="button ds-button-compact">
@@ -443,4 +475,5 @@ $assetVersion = static fn (string $relativePath): string => (string)@filemtime(_
   </div>
 
   <?php \OCP\Util::addTranslations('digitalsignage'); ?>
+  <script nonce="<?php p($_['cspNonce']); ?>" src="<?php p($_['url_generator']->linkTo('digitalsignage', 'js/notification-sounds.js')); ?>?v=<?php p($assetVersion('js/notification-sounds.js')); ?>"></script>
   <script nonce="<?php p($_['cspNonce']); ?>" src="<?php p($_['url_generator']->linkTo('digitalsignage', 'js/settings.js')); ?>?v=<?php p($assetVersion('js/settings.js')); ?>"></script>

@@ -86,6 +86,7 @@ class ControlController extends Controller {
 
         $message = $this->request->getParam('message');
         $durationParam = $this->request->getParam('duration');
+        $playSoundParam = $this->request->getParam('playSound');
         $duration = 15;
         if ($durationParam !== null && $durationParam !== '') {
             if (is_int($durationParam)) {
@@ -101,8 +102,17 @@ class ControlController extends Controller {
             return new JSONResponse(['error' => 'Message must be a string'], 400);
         }
 
+        if ($playSoundParam !== null && !is_bool($playSoundParam)) {
+            return new JSONResponse(['error' => 'playSound must be a boolean value'], 400);
+        }
+
         try {
-            $storedMessage = $this->instantMessageService->storeMessage((int)$display->getId(), $message, $duration);
+            $storedMessage = $this->instantMessageService->storeMessage(
+                (int)$display->getId(),
+                $message,
+                $duration,
+                $playSoundParam
+            );
         } catch (\InvalidArgumentException $e) {
             return new JSONResponse(['error' => $e->getMessage()], 400);
         }
@@ -113,6 +123,7 @@ class ControlController extends Controller {
             'messageId' => $storedMessage['id'],
             'duration' => $storedMessage['duration'],
             'expiresAt' => $storedMessage['expiresAt'],
+            'playSound' => $storedMessage['playSound'],
         ]);
     }
 }

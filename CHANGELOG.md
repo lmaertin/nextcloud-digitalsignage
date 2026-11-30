@@ -7,12 +7,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.9.4] - Unreleased
+## [0.9.5] - 2026-11-30
 
 ### Added
 
 - **Short URLs for displays** (#36): Assign a unique, easy-to-type slug to a display and redirect it to the full view URL. The README documents optional web-server redirects for root paths such as `/signage/lobby`.
 - **Nextcloud controller attributes** (#37): Added PHP attributes alongside existing docblock annotations to prevent deprecation warnings on newer Nextcloud releases while retaining compatibility with older supported versions.
+- Custom MP3/WAV notification sounds, preview and adjustable volume for instant messages. Missing files leave messages visible but silent.
+- Copyable per-display cURL commands and optional per-message sound suppression.
+
+### Fixed
+
+- Prevent cached instant-message polling responses from replaying stale messages.
 
 ### Security
 

@@ -287,6 +287,38 @@
   accent-color: var(--color-primary-element, #0066cc);
 }
 
+.ds-notification-sound-controls[hidden] {
+  display: none !important;
+}
+
+.ds-notification-sound-select {
+  max-width: 350px;
+}
+
+.ds-notification-sound-select-row .ds-input {
+  min-width: 0;
+}
+
+.ds-notification-sound-select-row .button {
+  flex-shrink: 0;
+}
+
+.ds-notification-sound-select-row + .ds-hint:empty {
+  display: none;
+}
+
+.ds-notification-sound-file-row {
+  flex-wrap: wrap;
+}
+
+.ds-notification-sound-file-row .button {
+  flex-shrink: 0;
+}
+
+.ds-notification-sound-status {
+  overflow-wrap: anywhere;
+}
+
 .ds-message-preview-screen {
   position: relative;
   height: 90px;

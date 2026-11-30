@@ -31,6 +31,7 @@ return [
         ['name' => 'publicApi#getImages', 'url' => '/api/public/{token}/images', 'verb' => 'GET'],
         ['name' => 'publicApi#getImage', 'url' => '/api/public/{token}/image', 'verb' => 'GET'],
         ['name' => 'publicApi#getMessages', 'url' => '/api/public/{token}/messages', 'verb' => 'GET'],
+        ['name' => 'publicApi#getMessageSound', 'url' => '/api/public/{token}/message-sound', 'verb' => 'GET'],
         ['name' => 'control#activatePreset', 'url' => '/api/control/{controlToken}/activate-preset', 'verb' => 'POST'],
         ['name' => 'control#sendMessage', 'url' => '/api/control/{controlToken}/message', 'verb' => 'POST'],
 
@@ -44,5 +45,6 @@ return [
 
         // Settings
         ['name' => 'settings#saveUser', 'url' => '/settings/user', 'verb' => 'POST'],
+        ['name' => 'settings#previewSound', 'url' => '/settings/notification-sound/preview', 'verb' => 'GET'],
     ]
 ];

@@ -263,6 +263,7 @@ class TokenController extends Controller {
                     'slug' => $token->getSlug(),
                     'shortUrl' => $this->shortUrl($token),
                     'controlUrl' => $this->urlGenerator->linkToRouteAbsolute('digitalsignage.control.activatePreset', ['controlToken' => (string)$token->getControlToken()]),
+                    'messageUrl' => $this->urlGenerator->linkToRouteAbsolute('digitalsignage.control.sendMessage', ['controlToken' => (string)$token->getControlToken()]),
                     'timeZone' => $token->getTimeZone(),
                     'weatherLatitude' => $token->getWeatherLatitude(),
                     'weatherLongitude' => $token->getWeatherLongitude(),
