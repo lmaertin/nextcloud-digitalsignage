@@ -35,6 +35,13 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
           git diff --exit-code -- js/picker-*.js js/picker-*.css
+          if LC_ALL=C grep -lE '[[:blank:]]+$' js/picker-*.js js/picker-*.css; then
+            echo "Generated picker files contain trailing whitespace"
+            exit 1
+          else
+            result=$?
+            [ "$result" -eq 1 ] || exit "$result"
+          fi
 
       - name: Setup Deno
         uses: denoland/setup-deno@v2

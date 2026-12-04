@@ -9,6 +9,8 @@ for (const version of [4, 5, 7, 8]) {
   const styles = version < 8 ? `import '@nextcloud/dialogs-${version}/style.css';` : '';
   await build({
     configFile: false,
+    // Escape multiline strings without changing their contents.
+    esbuild: { supported: { 'template-literal': false } },
     define: {
       appName: JSON.stringify('digitalsignage'),
       appVersion: JSON.stringify(appVersion),
