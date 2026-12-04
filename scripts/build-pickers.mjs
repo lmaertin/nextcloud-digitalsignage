@@ -42,7 +42,8 @@ for (const version of [4, 5, 7, 8]) {
     build: {
       outDir: 'js',
       emptyOutDir: false,
-      commonjsOptions: { transformMixedEsModules: true },
+      // Avoid nondeterministic CommonJS auto-detection between builds.
+      commonjsOptions: { transformMixedEsModules: true, strictRequires: true },
       lib: {
         entry: 'virtual:picker-entry',
         name: 'DigitalSignagePickerBundle',
