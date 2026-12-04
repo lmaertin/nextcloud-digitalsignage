@@ -79,7 +79,7 @@ class ApiController extends Controller {
     public function getConfig(): JSONResponse {
         $response = new JSONResponse([
             'locale' => $this->resolveLocale(),
-            'contentSplitRatio' => max(50, min(85, (int)$this->config->getAppValue('digitalsignage', 'content_split_ratio', '50'))),
+            'contentSplitRatio' => max(15, min(85, (int)$this->config->getAppValue('digitalsignage', 'content_split_ratio', '50'))),
             'slideInterval' => (int)$this->config->getAppValue('digitalsignage', 'slide_interval', '60'),
             'calendarExclude' => json_decode($this->config->getAppValue('digitalsignage', 'calendar_exclude', '[]'), true),
             'imageFitMode' => $this->config->getAppValue('digitalsignage', 'image_fit_mode', 'cover'),
@@ -144,19 +144,20 @@ class ApiController extends Controller {
         }
     }
 
-    private function listFolders($folder, $path) {
+    private function listFolders($folder, $path): array {
         $folders = [];
+        $pendingFolders = [[$folder, $path]];
 
-        foreach ($folder->getDirectoryListing() as $node) {
-            if ($node->getType() === \OCP\Files\FileInfo::TYPE_FOLDER) {
-                $folderPath = $path . '/' . $node->getName();
-                $folders[] = $folderPath;
-
-                // Recursively list subfolders (max depth 3)
-                if (substr_count($folderPath, '/') < 3) {
-                    $subfolders = $this->listFolders($node, $folderPath);
-                    $folders = array_merge($folders, $subfolders);
+        while ($pendingFolders !== []) {
+            [$currentFolder, $currentPath] = array_pop($pendingFolders);
+            foreach ($currentFolder->getDirectoryListing() as $node) {
+                if ($node->getType() !== \OCP\Files\FileInfo::TYPE_FOLDER) {
+                    continue;
                 }
+
+                $folderPath = $currentPath . '/' . $node->getName();
+                $folders[] = $folderPath;
+                $pendingFolders[] = [$node, $folderPath];
             }
         }
 

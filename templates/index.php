@@ -6,6 +6,10 @@ $assetVersion = static fn (string $relativePath): string => (string)@filemtime(_
 ?>
 
 <link rel="stylesheet" href="<?php p($_['url_generator']->linkTo('digitalsignage', 'css/settings.css')); ?>?v=<?php p($assetVersion('css/settings.css')); ?>" />
+<?php if ($_['picker_version'] !== null): ?>
+  <?php $pickerCss = 'js/picker-' . $_['picker_version'] . '.css'; ?>
+  <link rel="stylesheet" href="<?php p($_['url_generator']->linkTo('digitalsignage', $pickerCss)); ?>?v=<?php p($assetVersion($pickerCss)); ?>" />
+<?php endif; ?>
 
 <div id="app-content">
   <div id="app-content-wrapper" class="ds-page-shell">
@@ -55,7 +59,7 @@ $assetVersion = static fn (string $relativePath): string => (string)@filemtime(_
             <div class="ds-form-grid">
               <div class="ds-form-group">
                 <label for="content_split_ratio" class="ds-label"><?php p($l->t('Slideshow width percent')); ?></label>
-                <input type="number" id="content_split_ratio" name="content_split_ratio" value="<?php p($_['content_split_ratio'] ?? '50'); ?>" min="50" max="85" step="1" class="ds-input" />
+                <input type="number" id="content_split_ratio" name="content_split_ratio" value="<?php p($_['content_split_ratio'] ?? '50'); ?>" min="15" max="85" step="1" class="ds-input" />
                 <span class="ds-hint"><?php p($l->t('Width of the slideshow column. The remaining width is used for the calendar/weather column.')); ?></span>
               </div>
             </div>
@@ -212,9 +216,9 @@ $assetVersion = static fn (string $relativePath): string => (string)@filemtime(_
               <div id="custom-sound-controls" class="ds-form-group-full ds-object-editor ds-notification-sound-controls" <?php if (($_['message_sound'] ?? 'none') !== 'custom') p('hidden'); ?>>
                 <h6 class="ds-settings-group-title"><?php p($l->t('Custom sound file')); ?></h6>
                 <p class="ds-settings-group-subtitle"><?php p($l->t('Supported formats: MP3 and WAV. Choose a sound appropriate for your audience.')); ?></p>
-                <div class="ds-input-row ds-notification-sound-file-row">
+                <div class="ds-input-row ds-picker-row">
                   <button type="button" id="choose-message-sound-btn" class="button ds-button-compact"><?php p($l->t('Choose sound file')); ?></button>
-                  <span id="message-sound-file-status" class="ds-hint ds-notification-sound-status" aria-live="polite">
+                  <span id="message-sound-file-status" class="ds-hint ds-picker-status" aria-live="polite">
                     <?php if (!empty($_['message_sound_file_missing'])): ?>
                       <?php p($l->t('Selected sound file is unavailable.')); ?>
                     <?php elseif (!empty($_['message_sound_file_name'])): ?>
@@ -264,19 +268,20 @@ $assetVersion = static fn (string $relativePath): string => (string)@filemtime(_
             </div>
 
             <div class="ds-preset-group-title"><?php p($l->t('Media')); ?></div>
-            <div class="ds-form-group">
-              <label for="preset-image-folder" class="ds-label"><?php p($l->t('Media folder')); ?></label>
-              <select id="preset-image-folder" class="ds-input">
-                <option value=""><?php p($l->t('Folders are loading...')); ?></option>
-              </select>
-            </div>
-
-            <div class="ds-form-group">
-              <div class="ds-checkbox-row">
+            <div class="ds-preset-folder-options ds-form-group-full">
+              <div class="ds-form-group ds-preset-folder-field" role="group" aria-labelledby="preset-folder-label">
+                <span id="preset-folder-label" class="ds-label"><?php p($l->t('Media folder')); ?></span>
+                <input type="hidden" id="preset-image-folder" />
+                <div class="ds-input-row ds-picker-row">
+                  <button type="button" id="choose-preset-folder-btn" class="button ds-button-compact"><?php p($l->t('Select folder')); ?></button>
+                  <span id="preset-folder-path" class="ds-hint ds-picker-status" aria-live="polite"></span>
+                </div>
+                <span id="preset-folder-status" class="ds-hint" aria-live="polite"></span>
+              </div>
+              <div class="ds-checkbox-row ds-preset-recursive-option">
                 <input type="checkbox" id="preset-recursive-media" value="1" />
                 <label for="preset-recursive-media" class="ds-label"><?php p($l->t('Include media from subfolders')); ?></label>
               </div>
-              <span class="ds-hint"><?php p($l->t('Also search supported media files in subfolders of the selected media folder.')); ?></span>
             </div>
 
             <div class="ds-form-group">
@@ -475,5 +480,9 @@ $assetVersion = static fn (string $relativePath): string => (string)@filemtime(_
   </div>
 
   <?php \OCP\Util::addTranslations('digitalsignage'); ?>
+  <?php if ($_['picker_version'] !== null): ?>
+    <?php $pickerJs = 'js/picker-' . $_['picker_version'] . '.js'; ?>
+    <script nonce="<?php p($_['cspNonce']); ?>" src="<?php p($_['url_generator']->linkTo('digitalsignage', $pickerJs)); ?>?v=<?php p($assetVersion($pickerJs)); ?>"></script>
+  <?php endif; ?>
   <script nonce="<?php p($_['cspNonce']); ?>" src="<?php p($_['url_generator']->linkTo('digitalsignage', 'js/notification-sounds.js')); ?>?v=<?php p($assetVersion('js/notification-sounds.js')); ?>"></script>
   <script nonce="<?php p($_['cspNonce']); ?>" src="<?php p($_['url_generator']->linkTo('digitalsignage', 'js/settings.js')); ?>?v=<?php p($assetVersion('js/settings.js')); ?>"></script>

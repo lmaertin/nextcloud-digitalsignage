@@ -7,6 +7,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.6] - 2026-12-04
+
+### Fixed
+
+- Allow slideshow widths below 50% while keeping the configured range between 15% and 85%.
+- Browse and select media folders at any depth without loading the complete folder tree.
+- Use version-compatible Nextcloud file pickers for media folders and notification sounds.
+
+### Changed
+
+- The minimum supported Nextcloud version is now 25.
+
 ## [0.9.5] - 2026-11-30
 
 ### Added

@@ -13,6 +13,30 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 
 class SettingsControllerTest extends TestCase {
+    public function testSaveUserPersistsSlideshowWidthBelowFiftyPercent(): void {
+        $savedValues = [];
+        $config = $this->createMock(IConfig::class);
+        $config->method('getAppValue')
+            ->willReturnCallback(static fn (string $app, string $key, string $default): string => $default);
+        $config->method('setAppValue')
+            ->willReturnCallback(static function (string $app, string $key, string $value) use (&$savedValues): void {
+                $savedValues[$key] = $value;
+            });
+
+        $controller = new SettingsController(
+            'digitalsignage',
+            $this->createMock(IRequest::class),
+            $config,
+            $this->createMock(NotificationSoundService::class),
+            'admin'
+        );
+
+        $response = $controller->saveUser(content_split_ratio: '35');
+
+        $this->assertSame(200, $response->getStatus());
+        $this->assertSame('35', $savedValues['content_split_ratio']);
+    }
+
     public function testSaveUserPersistsClampedNotificationVolume(): void {
         $savedValues = [];
         $config = $this->createMock(IConfig::class);

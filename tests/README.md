@@ -40,10 +40,21 @@ composer require --dev phpunit/phpunit ^9.5
 composer require --dev phpunit/php-code-coverage
 ```
 
-The notification sound controls also have a standalone JavaScript test, runnable with Deno:
+The checked-in Nextcloud picker bundles are rebuilt with Node.js 24:
 
 ```bash
-deno test --allow-read=js/settings.js tests/notification-sound-controls.test.js
+npm ci
+npm run build
+```
+
+The shared picker wrapper uses Dialogs 4 for Nextcloud 25–27, Dialogs 5 for
+28–30, Dialogs 7 for 31–34, and Dialogs 8 for 35. These ranges follow the
+[@nextcloud/dialogs compatibility table](https://github.com/nextcloud-libraries/nextcloud-dialogs#version-compatibility).
+
+The picker and notification sound controls have standalone JavaScript tests, runnable with Deno:
+
+```bash
+deno test --allow-read=js/settings.js tests/notification-sound-controls.test.js tests/preset-folder-picker.test.js tests/picker.test.js
 ```
 
 ## Coverage

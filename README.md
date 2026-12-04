@@ -6,7 +6,7 @@ A Nextcloud app for displaying digital info monitors with calendar events and me
 
 Short App Store summary: Public information screens for Nextcloud with calendars, event descriptions, weather, media slideshows (images & videos), presets and remote switching.
 
-Current release: **0.9.5**
+Current version: **0.9.6**
 
 ![Digital Signage Display](img/screenshot-display.png)
 
@@ -44,7 +44,7 @@ Instant messages are delivered to one display at a time. The control token is us
 
 ### Requirements
 
-- Nextcloud 24–35
+- Nextcloud 25–35
 - PHP 7.4 or higher
 
 ### Installing in Nextcloud
@@ -72,7 +72,7 @@ Instant messages are delivered to one display at a time. The control token is us
       - **Auto-prompt for fullscreen**: When enabled, displays an optional dialog asking users to activate fullscreen mode when opening the display
       - Useful for kiosk setups and dedicated display devices
       - Can be declined without affecting functionality
-      - **Slideshow width in percent**: Controls how much width the image area uses in the standard split layout; the remaining space is used by calendar and weather
+      - **Slideshow width in percent**: Controls how much width the image area uses in the standard split layout (15–85%); the remaining space is used by calendar and weather
       - **Media refresh interval (minutes)**: How often the display checks the media folder for changes; use `0` to disable this check
 
    **Color Customization:**
@@ -83,7 +83,7 @@ Instant messages are delivered to one display at a time. The control token is us
    - Colors can be reset to defaults with one click
 
    **Instant Message Styling:**
-   - **Notification sound**: Choose Disabled, Chime, Bell, Double beep or an MP3/WAV file from Nextcloud Files. Confirming the file picker without a file selected clears the custom file; select a file or another sound option before saving. Use **Preview** to listen to a built-in tone or the selected file before saving. Adjust playback volume from 0 to 100%; the setting applies to built-in and custom sounds but does not normalize or boost quiet source files. MP3 offers the broadest browser support; WAV is suitable for short sounds but uses more bandwidth. File size and duration are not limited. The selected file is served to public displays, so choose audio suitable for that audience. The file is not copied; if it is deleted or becomes unavailable, messages continue to display without sound. Interact once with the public display after loading to enable sound; for unattended kiosks, allow autoplay for that site in the browser policy.
+   - **Notification sound**: Choose Disabled, Chime, Bell, Double beep or an MP3/WAV file from Nextcloud Files. Use **Preview** to listen to a built-in tone or the selected file before saving. Adjust playback volume from 0 to 100%; the setting applies to built-in and custom sounds but does not normalize or boost quiet source files. MP3 offers the broadest browser support; WAV is suitable for short sounds but uses more bandwidth. File size and duration are not limited. The selected file is served to public displays, so choose audio suitable for that audience. The file is not copied; if it is deleted or becomes unavailable, messages continue to display without sound. Interact once with the public display after loading to enable sound; for unattended kiosks, allow autoplay for that site in the browser policy.
 
    **Content Sources:**
    - **Text Sizes**: Configure display, clock, weather and calendar typography per text class
@@ -97,7 +97,7 @@ Instant messages are delivered to one display at a time. The control token is us
 
    **Media / Slideshow Presets:**
    - **Preset Name**: Administrative name for the preset
-   - **Media Folder**: Select folder from your Nextcloud file tree (for example `/Photos/Info-Monitor` or `/Media/Signage`)
+   - **Media Folder**: Browse and select any folder depth in your Nextcloud file tree (for example `/Photos/Info-Monitor` or `/Media/Signage`); folders are loaded as you navigate
    - Supports images (JPG, PNG, GIF, WebP) and videos (MP4, WebM, MOV, MKV)
    - **Include media from subfolders**: Optionally search supported media files recursively below the selected folder
    - **Crop Mode**: Choose whether media fills the area or is fully contained with background

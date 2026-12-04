@@ -162,6 +162,28 @@
   flex: 1;
 }
 
+.ds-preset-folder-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 24px;
+}
+
+.ds-preset-folder-field {
+  flex: 0 1 auto;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.ds-preset-recursive-option {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+.ds-preset-folder-field .ds-hint:empty {
+  display: none;
+}
+
 .ds-checkbox-row .ds-label {
   margin: 0;
 }
@@ -307,15 +329,16 @@
   display: none;
 }
 
-.ds-notification-sound-file-row {
+.ds-picker-row {
   flex-wrap: wrap;
 }
 
-.ds-notification-sound-file-row .button {
+.ds-picker-row .button {
   flex-shrink: 0;
 }
 
-.ds-notification-sound-status {
+.ds-picker-status {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
