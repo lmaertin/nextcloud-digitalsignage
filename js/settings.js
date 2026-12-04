@@ -157,7 +157,7 @@ function getPresetFormData() {
 function resetPresetForm() {
   document.getElementById('preset-id').value = '';
   document.getElementById('preset-name').value = '';
-  document.getElementById('preset-image-folder').value = '';
+  setPresetFolder('');
   document.getElementById('preset-image-fit-mode').value = 'cover';
   document.getElementById('preset-image-order-mode').value = 'shuffle';
   document.getElementById('preset-recursive-media').checked = false;
@@ -215,7 +215,7 @@ function getTextSizeSettings() {
 function fillPresetForm(preset) {
   document.getElementById('preset-id').value = String(preset.id);
   document.getElementById('preset-name').value = preset.name;
-  document.getElementById('preset-image-folder').value = preset.imageFolder;
+  setPresetFolder(preset.imageFolder);
   document.getElementById('preset-image-fit-mode').value = preset.imageFitMode;
   document.getElementById('preset-image-order-mode').value = preset.imageOrderMode || 'shuffle';
   document.getElementById('preset-recursive-media').checked = preset.recursiveMedia === true;
@@ -945,24 +945,37 @@ function populatePresetCalendars(selectedValues) {
   }).join('');
 }
 
-async function loadFolders() {
-  try {
-    const foldersUrl = OC.generateUrl('/apps/digitalsignage/api/folders');
-    const response = await fetchJson(foldersUrl, { method: 'GET' });
-    const folders = await response.json();
-    const presetFolderSelect = document.getElementById('preset-image-folder');
-    const optionsMarkup = `<option value="">${translate('Select folder')}</option>` +
-      folders.sort().map((folder) => `<option value="${folder}">${folder}</option>`).join('');
+function openFilePicker(title, mimeTypes, directories, startAt) {
+  if (typeof window.DigitalSignagePicker !== 'function') {
+    throw new Error('The Nextcloud file picker is unavailable.');
+  }
+  return window.DigitalSignagePicker(title, mimeTypes, directories, startAt);
+}
 
-    if (presetFolderSelect) {
-      presetFolderSelect.innerHTML = optionsMarkup;
+function setPresetFolder(path) {
+  document.getElementById('preset-image-folder').value = path;
+  document.getElementById('preset-folder-path').textContent = path;
+  document.getElementById('preset-folder-status').textContent = '';
+}
+
+async function choosePresetFolder() {
+  const status = document.getElementById('preset-folder-status');
+  try {
+    const folderInput = document.getElementById('preset-image-folder');
+    const path = await openFilePicker(
+      translate('Select folder'), ['httpd/unix-directory'], true, folderInput.value || undefined
+    );
+    if (path === null) {
+      return;
+    }
+    if (typeof path === 'string' && path !== '') {
+      setPresetFolder(path);
+    } else {
+      throw new Error('Invalid folder selected');
     }
   } catch (error) {
-    console.error('Error loading folders:', error);
-    const presetFolderSelect = document.getElementById('preset-image-folder');
-    if (presetFolderSelect) {
-      presetFolderSelect.innerHTML = `<option value="">${translate('Error loading folders')}</option>`;
-    }
+    console.error('Error selecting folder:', error);
+    status.textContent = translate('The Nextcloud file picker is unavailable.');
   }
 }
 
@@ -1445,27 +1458,18 @@ function initNotificationSoundControls() {
     window.DigitalSignageNotificationSounds.play(sound, previewAudioContext, getVolume());
   };
 
-  document.getElementById('choose-message-sound-btn')?.addEventListener('click', () => {
-    if (!window.OC?.dialogs?.filepicker) {
-      status.textContent = translate('The Nextcloud file picker is unavailable.');
-      return;
-    }
-
-    OC.dialogs.filepicker(translate('Choose sound file'), (path) => {
-      if (typeof path !== 'string') {
+  document.getElementById('choose-message-sound-btn')?.addEventListener('click', async () => {
+    try {
+      const path = await openFilePicker(
+        translate('Choose sound file'),
+        ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav', 'audio/wave', 'audio/vnd.wave'],
+        false
+      );
+      if (path === null) {
         return;
       }
-
-      if (path === '' || path === '/') {
-        pathInput.value = '';
-        clearFileInput.value = '1';
-        previewButton.dataset.hasSavedSound = 'false';
-        if (previewAudio) {
-          previewAudio.pause();
-          previewAudio = null;
-        }
-        status.textContent = translate('No custom sound selected.');
-        updateSoundControls();
+      if (typeof path !== 'string' || path === '' || path === '/') {
+        status.textContent = translate('Select an MP3 or WAV file for the custom sound.');
         return;
       }
 
@@ -1474,7 +1478,10 @@ function initNotificationSoundControls() {
       soundSelect.value = 'custom';
       status.textContent = path.split('/').filter(Boolean).pop() || path;
       updateSoundControls();
-    }, false, ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav', 'audio/wave', 'audio/vnd.wave']);
+    } catch (error) {
+      console.error('Error selecting sound file:', error);
+      status.textContent = translate('The Nextcloud file picker is unavailable.');
+    }
   });
 
   previewButton?.addEventListener('click', async () => {
@@ -1532,6 +1539,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
   document.getElementById('new-preset-btn')?.addEventListener('click', () => showPresetEditor());
+  document.getElementById('choose-preset-folder-btn')?.addEventListener('click', choosePresetFolder);
   document.querySelectorAll('.save-settings-btn').forEach((button) => {
     button.addEventListener('click', saveSettings);
   });
@@ -1554,7 +1562,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initNotificationSoundControls();
   resetPresetForm();
 
-  await Promise.all([loadCalendars(), loadFolders()]);
+  await loadCalendars();
   await loadPresets();
   await loadTokens();
   setTimeout(loadEventTitles, 500);

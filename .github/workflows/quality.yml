@@ -28,13 +28,28 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '24'
 
-      - name: Lint JavaScript
+      - name: Build picker bundles
         run: |
-          npm install 2>/dev/null || true
-          echo "JavaScript files found:"
-          find js -name "*.js" -type f
+          npm ci --no-audit --no-fund
+          npm run build
+          git diff --exit-code -- js/picker-*.js js/picker-*.css
+          if LC_ALL=C grep -lE '[[:blank:]]+$' js/picker-*.js js/picker-*.css; then
+            echo "Generated picker files contain trailing whitespace"
+            exit 1
+          else
+            result=$?
+            [ "$result" -eq 1 ] || exit "$result"
+          fi
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Test picker controls
+        run: deno test --allow-read=js/settings.js tests/notification-sound-controls.test.js tests/preset-folder-picker.test.js tests/picker.test.js
 
   security:
     runs-on: ubuntu-24.04

@@ -11,6 +11,20 @@ use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
 
 class DisplayConfigServiceTest extends TestCase {
+    public function testEffectiveConfigKeepsSlideshowWidthBelowFiftyPercent(): void {
+        $config = $this->createMock(IConfig::class);
+        $config->method('getAppValue')
+            ->willReturnCallback(static function (string $app, string $key, string $default): string {
+                return $key === 'content_split_ratio' ? '35' : $default;
+            });
+        $config->method('getUserValue')->willReturn('en');
+        $display = new Token();
+        $display->setUserId('admin');
+        $service = new DisplayConfigService($config, $this->createMock(PresetMapper::class));
+
+        $this->assertSame(35, $service->getEffectiveConfig($display)['contentSplitRatio']);
+    }
+
     public function testCustomSoundWithoutAFileIsSilent(): void {
         $config = $this->createMock(IConfig::class);
         $config->method('getAppValue')

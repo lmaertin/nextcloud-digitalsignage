@@ -19,8 +19,9 @@ function createControls() {
     querySelectorAll: () => [],
     addEventListener: () => {},
   };
-  let picker;
-  const OC = { dialogs: { filepicker(_title, callback) { picker = callback; } }, generateUrl: (path) => path };
+  let selectedPath;
+  const OC = { generateUrl: (path) => path };
+  const window = { OC, DigitalSignagePicker: async () => selectedPath };
   let request;
   const fetch = async (_url, options) => {
     request = JSON.parse(options.body);
@@ -29,50 +30,49 @@ function createControls() {
   elements.message_sound.value = 'custom';
   elements.message_sound_volume.value = '100';
   elements['preview-message-sound-btn'].dataset.hasSavedSound = 'true';
-  const save = new Function('document', 'window', 'OC', 'fetch', `${source}\ninitNotificationSoundControls(); return saveSettings;`)(document, { OC }, OC, fetch);
-  elements['choose-message-sound-btn'].listeners.click();
-  return { elements, choose: (path) => picker(path), save, getRequest: () => request };
+  const save = new Function('document', 'window', 'OC', 'fetch', `${source}\ninitNotificationSoundControls(); return saveSettings;`)(document, window, OC, fetch);
+  return {
+    elements,
+    choose: async (path) => {
+      selectedPath = path;
+      await elements['choose-message-sound-btn'].listeners.click();
+    },
+    save,
+    getRequest: () => request,
+  };
 }
 
-Deno.test('deselecting a file keeps custom sound selected without retaining a root path', () => {
-  for (const emptyPath of ['/', '']) {
-    const { elements, choose } = createControls();
-    choose('/sounds/tone.mp3');
-    choose(emptyPath);
-    if (elements.message_sound.value !== 'custom'
-      || elements.message_sound_file_path.value !== ''
-      || elements.message_sound_clear_file.value !== '1'
-      || elements['custom-sound-controls'].hidden
-      || !elements['preview-message-sound-btn'].disabled
-      || elements['message-sound-file-status'].textContent !== 'No custom sound selected.') {
-      throw new Error(`Unexpected state after deselecting with ${JSON.stringify(emptyPath)}`);
-    }
-  }
-});
-
 Deno.test('saving without a selected file shows the validation error', async () => {
-  const { choose, save, getRequest } = createControls();
-  choose('/');
+  const { elements, save, getRequest } = createControls();
+  elements['preview-message-sound-btn'].dataset.hasSavedSound = 'false';
   const message = { textContent: '', style: {} };
   await save({ currentTarget: { closest: () => ({ querySelector: () => message }) } });
   if (getRequest().message_sound !== 'custom'
     || getRequest().message_sound_file_path !== ''
-    || getRequest().message_sound_clear_file !== '1'
     || message.textContent !== 'Select an MP3 or WAV file for the custom sound.'
     || message.style.color !== 'red') {
     throw new Error('Missing custom sound was not reported');
   }
 });
 
-Deno.test('choosing a file keeps custom sound selected', () => {
+Deno.test('choosing a file keeps custom sound selected', async () => {
   const { elements, choose } = createControls();
-  choose('/');
-  choose('/sounds/tone.mp3');
+  await choose('/sounds/tone.mp3');
   if (elements.message_sound.value !== 'custom'
     || elements.message_sound_file_path.value !== '/sounds/tone.mp3'
     || elements.message_sound_clear_file.value !== '0'
     || elements['message-sound-file-status'].textContent !== 'tone.mp3'
     || elements['preview-message-sound-btn'].disabled) {
     throw new Error('The selected sound was not retained');
+  }
+});
+
+Deno.test('cancelling the picker preserves the selected sound', async () => {
+  const { elements, choose } = createControls();
+  await choose('/sounds/tone.mp3');
+  await choose(null);
+  if (elements.message_sound_file_path.value !== '/sounds/tone.mp3'
+    || elements.message_sound_clear_file.value !== '0') {
+    throw new Error('Cancelling changed the selected sound');
   }
 });

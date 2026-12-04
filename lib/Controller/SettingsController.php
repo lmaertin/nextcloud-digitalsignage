@@ -72,7 +72,7 @@ class SettingsController extends Controller {
         string $custom_css = '',
         string $message_sound_clear_file = '0'
     ): JSONResponse {
-        $normalizedContentSplitRatio = (string)max(50, min(85, (int)$content_split_ratio ?: 50));
+        $normalizedContentSplitRatio = (string)max(15, min(85, (int)$content_split_ratio ?: 50));
         $imageRefreshValue = (int)$image_refresh_interval_minutes;
         $normalizedImageRefreshInterval = (string)($imageRefreshValue >= 0 ? $imageRefreshValue : self::DEFAULT_IMAGE_REFRESH_INTERVAL_MINUTES);
         $normalizedMessageFontSize = (string)max(0.5, min(4.0, (float)$message_font_size ?: 1.0));

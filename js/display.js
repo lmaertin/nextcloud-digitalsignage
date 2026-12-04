@@ -242,7 +242,7 @@ function applyRuntimeConfig() {
   document.title = displayName;
 
   const splitRatio = Number.parseInt(config.contentSplitRatio, 10);
-  if (Number.isFinite(splitRatio) && splitRatio >= 50 && splitRatio <= 85) {
+  if (Number.isFinite(splitRatio) && splitRatio >= 15 && splitRatio <= 85) {
     document.documentElement.style.setProperty('--content-split-ratio', `${splitRatio}%`);
   }
 

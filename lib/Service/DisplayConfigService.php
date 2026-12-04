@@ -69,7 +69,7 @@ class DisplayConfigService {
             'timeZone' => $this->resolveTimeZone($display),
             'weatherLatitude' => $display->getWeatherLatitude(),
             'weatherLongitude' => $display->getWeatherLongitude(),
-            'contentSplitRatio' => max(50, min(85, (int)$this->config->getAppValue('digitalsignage', 'content_split_ratio', '50'))),
+            'contentSplitRatio' => max(15, min(85, (int)$this->config->getAppValue('digitalsignage', 'content_split_ratio', '50'))),
             'calendarExclude' => json_decode($this->config->getAppValue('digitalsignage', 'calendar_exclude', '[]'), true) ?: [],
             'calendarNames' => [],
             'calendarExclude' => [],

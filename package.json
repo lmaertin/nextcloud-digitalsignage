@@ -1,13 +1,29 @@
 {
   "name": "digitalsignage",
-  "version": "0.9.5",
+  "version": "0.9.6",
   "description": "Digital Signage App for Nextcloud",
   "license": "AGPL-3.0",
   "author": "Lukas Märtin",
   "scripts": {
-    "build": "echo 'No build step required'",
-    "package": "tar -czf digitalsignage-0.9.5.tar.gz --exclude='.git' --exclude='node_modules' --exclude='*.tar.gz' .",
+    "build": "node scripts/build-pickers.mjs",
+    "package": "tar -czf digitalsignage-0.9.6.tar.gz --exclude='.git' --exclude='node_modules' --exclude='*.tar.gz' .",
     "test": "phpunit",
     "test:coverage": "phpunit --coverage-html coverage"
+  },
+  "devDependencies": {
+    "@nextcloud/dialogs-4": "npm:@nextcloud/dialogs@4.2.7",
+    "@nextcloud/dialogs-5": "npm:@nextcloud/dialogs@5.3.8",
+    "@nextcloud/dialogs-7": "npm:@nextcloud/dialogs@7.6.0",
+    "@nextcloud/dialogs-8": "npm:@nextcloud/dialogs@8.0.0",
+    "@nextcloud/vue": "8.41.0",
+    "@vitejs/plugin-vue2": "2.3.4",
+    "vite": "5.4.21",
+    "vite-plugin-node-polyfills": "0.22.0",
+    "vue": "2.7.16"
+  },
+  "overrides": {
+    "@nextcloud/files@3.0.0-beta.21": {
+      "webdav": "5.2.3"
+    }
   }
 }

@@ -9,6 +9,8 @@ use OCA\DigitalSignage\Tests\Unit\Util\StringableParameter;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\Calendar\IManager as ICalendarManager;
 use OCP\Calendar\ICalendar;
+use OCP\Files\FileInfo;
+use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IConfig;
 use OCP\IRequest;
@@ -16,6 +18,66 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 class ApiControllerTest extends TestCase {
+    public function testGetConfigKeepsSlideshowWidthBelowFiftyPercent(): void {
+        $config = $this->createMock(IConfig::class);
+        $config->method('getAppValue')
+            ->willReturnCallback(static function (string $app, string $key, string $default): string {
+                return $key === 'content_split_ratio' ? '35' : $default;
+            });
+        $config->method('getUserValue')->willReturn('en');
+
+        $controller = new ApiController(
+            'digitalsignage',
+            $this->createMock(IRequest::class),
+            $config,
+            $this->createMock(IRootFolder::class),
+            $this->createMock(ICalendarManager::class),
+            $this->createMock(IUserSession::class),
+            'testUser'
+        );
+
+        $response = $controller->getConfig();
+
+        $this->assertSame(35, $response->getData()['contentSplitRatio']);
+    }
+
+    public function testGetFoldersListIncludesFoldersDeeperThanThreeLevels(): void {
+        $folders = [];
+        for ($level = 0; $level < 4; $level++) {
+            $folders[$level] = $this->createMock(Folder::class);
+        }
+        foreach ($folders as $level => $folder) {
+            $folder->method('getDirectoryListing')
+                ->willReturn(isset($folders[$level + 1]) ? [$folders[$level + 1]] : []);
+            $folder->method('getType')->willReturn(FileInfo::TYPE_FOLDER);
+            $folder->method('getName')->willReturn('level' . ($level + 1));
+        }
+
+        $root = $this->createMock(Folder::class);
+        $root->method('getDirectoryListing')->willReturn([$folders[0]]);
+        $rootFolder = $this->createMock(IRootFolder::class);
+        $rootFolder->method('getUserFolder')->with('testUser')->willReturn($root);
+
+        $controller = new ApiController(
+            'digitalsignage',
+            $this->createMock(IRequest::class),
+            $this->createMock(IConfig::class),
+            $rootFolder,
+            $this->createMock(ICalendarManager::class),
+            $this->createMock(IUserSession::class),
+            'testUser'
+        );
+
+        $response = $controller->getFoldersList();
+
+        $this->assertSame([
+            '/level1',
+            '/level1/level2',
+            '/level1/level2/level3',
+            '/level1/level2/level3/level4',
+        ], $response->getData());
+    }
+
     public function testGetCalendarUsesTimerangeForRecurringEvents(): void {
         $calendar = $this->createMock(ICalendar::class);
         $calendar->method('getDisplayName')->willReturn('Team Calendar');

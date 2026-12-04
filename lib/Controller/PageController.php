@@ -73,7 +73,20 @@ class PageController extends Controller {
             ? $this->notificationSoundService->findById($messageSoundOwnerId, $messageSoundFileId)
             : null;
 
+        $serverVersion = (int)$this->config->getSystemValue('version', '');
+        $pickerVersion = null;
+        if ($serverVersion >= 25 && $serverVersion <= 27) {
+            $pickerVersion = 4;
+        } elseif ($serverVersion >= 28 && $serverVersion <= 30) {
+            $pickerVersion = 5;
+        } elseif ($serverVersion >= 31 && $serverVersion <= 34) {
+            $pickerVersion = 7;
+        } elseif ($serverVersion === 35) {
+            $pickerVersion = 8;
+        }
+
         $params = [
+            'picker_version' => $pickerVersion,
             'l10n' => $this->l10nFactory->get('digitalsignage', $this->resolveAppLanguage($userLanguage, $userLocale)),
             'url_generator' => $this->urlGenerator,
             'translation_lang' => $this->resolveAppLanguage($userLanguage, $userLocale),
