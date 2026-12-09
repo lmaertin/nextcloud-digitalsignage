@@ -10,6 +10,7 @@ use OCA\DigitalSignage\Db\TokenMapper;
 use OCA\DigitalSignage\Service\DisplayConfigService;
 use OCA\DigitalSignage\Service\InstantMessageService;
 use OCA\DigitalSignage\Service\NotificationSoundService;
+use OCA\DigitalSignage\Service\CalendarImageService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
@@ -127,6 +128,98 @@ class PublicApiControllerTest extends TestCase {
         $this->assertSame(403, $response->getStatus());
     }
 
+    public function testGetCalendarImageStreamsTheSelectedImageForAValidDisplay(): void {
+        $request = $this->createMock(IRequest::class);
+        $display = new Token();
+        $display->setUserId('image-owner');
+        $tokenMapper = $this->createMock(TokenMapper::class);
+        $tokenMapper->method('findByToken')->with('public-token')->willReturn($display);
+
+        $displayConfigService = $this->createMock(DisplayConfigService::class);
+        $displayConfigService->method('getEffectiveConfig')->with($display)->willReturn([
+            'calendarImageFileId' => 42,
+            'showCalendar' => true,
+        ]);
+        $file = $this->createMock(File::class);
+        $file->method('getMimeType')->willReturn('image/png');
+        $file->method('getSize')->willReturn(12);
+        $stream = fopen('php://memory', 'r');
+        $file->method('fopen')->willReturn($stream);
+        $calendarImageService = $this->createMock(CalendarImageService::class);
+        $calendarImageService->expects($this->once())
+            ->method('findById')
+            ->with('image-owner', 42)
+            ->willReturn($file);
+
+        $controller = $this->createController(
+            $request,
+            $tokenMapper,
+            $this->createMock(InstantMessageService::class),
+            null,
+            $displayConfigService,
+            null,
+            null,
+            $calendarImageService
+        );
+        $response = $controller->getCalendarImage('public-token');
+        fclose($stream);
+
+        $this->assertInstanceOf(StreamResponse::class, $response);
+        $this->assertSame('image/png', $response->getHeaders()['Content-Type']);
+        $this->assertSame('no-store', $response->getHeaders()['Cache-Control']);
+        $this->assertSame('nosniff', $response->getHeaders()['X-Content-Type-Options']);
+    }
+
+    public function testGetCalendarImageRejectsInvalidDisplayToken(): void {
+        $request = $this->createMock(IRequest::class);
+        $tokenMapper = $this->createMock(TokenMapper::class);
+        $tokenMapper->method('findByToken')->with('invalid-token')->willReturn(null);
+        $calendarImageService = $this->createMock(CalendarImageService::class);
+        $calendarImageService->expects($this->never())->method('findById');
+
+        $controller = $this->createController(
+            $request,
+            $tokenMapper,
+            $this->createMock(InstantMessageService::class),
+            null,
+            null,
+            null,
+            null,
+            $calendarImageService
+        );
+        $response = $controller->getCalendarImage('invalid-token');
+
+        $this->assertSame(403, $response->getStatus());
+    }
+
+    public function testGetCalendarImageReturnsNotFoundWhenNoImageIsConfigured(): void {
+        $request = $this->createMock(IRequest::class);
+        $display = new Token();
+        $display->setUserId('image-owner');
+        $tokenMapper = $this->createMock(TokenMapper::class);
+        $tokenMapper->method('findByToken')->with('public-token')->willReturn($display);
+        $displayConfigService = $this->createMock(DisplayConfigService::class);
+        $displayConfigService->method('getEffectiveConfig')->with($display)->willReturn([
+            'calendarImageFileId' => null,
+        ]);
+        $calendarImageService = $this->createMock(CalendarImageService::class);
+        $calendarImageService->expects($this->never())->method('findById');
+
+        $controller = $this->createController(
+            $request,
+            $tokenMapper,
+            $this->createMock(InstantMessageService::class),
+            null,
+            $displayConfigService,
+            null,
+            null,
+            $calendarImageService
+        );
+        $response = $controller->getCalendarImage('public-token');
+
+        $this->assertSame(404, $response->getStatus());
+    }
+
     public function testGetImageStreamsMediaFromConfiguredFolder(): void {
         $file = $this->createMock(File::class);
         $response = $this->requestImage($file, true, false);
@@ -225,7 +318,8 @@ class PublicApiControllerTest extends TestCase {
         ?IRootFolder $rootFolder = null,
         ?DisplayConfigService $displayConfigService = null,
         ?NotificationSoundService $notificationSoundService = null,
-        ?IConfig $config = null
+        ?IConfig $config = null,
+        ?CalendarImageService $calendarImageService = null
     ): PublicApiController {
         return new PublicApiController(
             'digitalsignage',
@@ -242,7 +336,8 @@ class PublicApiControllerTest extends TestCase {
             $this->createMock(IUserManager::class),
             $this->createMock(IURLGenerator::class),
             $instantMessageService,
-            $notificationSoundService ?? $this->createMock(NotificationSoundService::class)
+            $notificationSoundService ?? $this->createMock(NotificationSoundService::class),
+            $calendarImageService ?? $this->createMock(CalendarImageService::class)
         );
     }
 }

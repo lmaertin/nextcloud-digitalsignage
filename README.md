@@ -14,6 +14,7 @@ Current version: **0.9.6**
 
 - **Calendar integration**: Display upcoming, currently running and multi-day events from multiple Nextcloud calendars, including recurring events and all-day events
 - **Event descriptions**: Optionally show sanitized calendar descriptions below events, limited to three lines
+- **Calendar image**: Select an image from Nextcloud Files per preset; it appears centered below the calendar inside the calendar widget and is hidden together with it; a slider sets the image's share (10–70%) of the calendar area
 - **Preset-based slideshow control**: Switch media folder, crop mode, playback order, interval and display name visibility via presets
 - **Preset widget selection**: Enable or disable the slideshow, weather and calendar independently for each preset
 - **Adaptive widget layouts**: Automatically give the remaining widgets the available space; weather is displayed in a narrow vertical column when paired with the slideshow or calendar
@@ -107,6 +108,7 @@ Instant messages are delivered to one display at a time. The control token is us
    - **Event descriptions**: Choose whether calendar event descriptions are shown for this preset; descriptions are limited to three visible lines
    - **Header title**: Choose whether the display name, the preset name or no title is shown in the display header
    - **Calendar Sources**: Select the calendars shown while this preset is active
+   - **Image below calendar**: Optionally select a JPEG, PNG, GIF or WebP image from Nextcloud Files; it is not copied and is served to anyone with the display's public URL
    - **Hide Events**: Rule-based event filtering per preset with autocomplete suggestions from actual calendar titles
      - **Rule type**: *Hide* removes matching events; *Show only* keeps only matching events (hide rules always win)
      - **Match mode**: *is exactly* (full title), *starts/ends with* (anchor pattern like `Ferien*` or `*fest`), or *contains* (substring anywhere; a `*` in the term also enables pattern matching)
@@ -168,7 +170,7 @@ Without pretty URLs, redirect to `/index.php/apps/digitalsignage/s/$1` instead. 
 
 A short URL is easy to guess. Anyone who guesses it can view the display, the same as with the full view URL. Leave the field empty on displays that show sensitive content. Failed lookups are throttled by Nextcloud's brute force protection.
 
-The public image API only streams supported media files from the active preset's configured folder, and includes subfolders only when recursive media is enabled. A public view URL cannot be used to retrieve unrelated files from the display owner's account.
+The public image API only streams supported media files from the active preset's configured folder, and includes subfolders only when recursive media is enabled. The optional calendar image is also served read-only to visitors who have the display's public URL. A public view URL cannot be used to retrieve other files from the display owner's account.
 
 ### Display View
 

@@ -18,6 +18,7 @@ use OCA\DigitalSignage\Db\TokenMapper;
 use OCA\DigitalSignage\Service\DisplayConfigService;
 use OCA\DigitalSignage\Service\InstantMessageService;
 use OCA\DigitalSignage\Service\NotificationSoundService;
+use OCA\DigitalSignage\Service\CalendarImageService;
 use OCA\DigitalSignage\Util\CalendarEventNormalizer;
 use OCP\L10N\IFactory;
 use OCP\IURLGenerator;
@@ -42,6 +43,7 @@ class PublicApiController extends Controller {
     private $urlGenerator;
     private $instantMessageService;
     private NotificationSoundService $notificationSoundService;
+    private CalendarImageService $calendarImageService;
 
     private function resolveAppLanguage(?string $language, ?string $locale = null): string {
         if (is_string($language) && $language !== '' && $this->l10nFactory->languageExists('digitalsignage', $language)) {
@@ -73,7 +75,8 @@ class PublicApiController extends Controller {
         IUserManager $userManager,
         IURLGenerator $urlGenerator,
         InstantMessageService $instantMessageService,
-        NotificationSoundService $notificationSoundService
+        NotificationSoundService $notificationSoundService,
+        CalendarImageService $calendarImageService
     ) {
         parent::__construct($AppName, $request);
         $this->config = $config;
@@ -89,6 +92,7 @@ class PublicApiController extends Controller {
         $this->urlGenerator = $urlGenerator;
         $this->instantMessageService = $instantMessageService;
         $this->notificationSoundService = $notificationSoundService;
+        $this->calendarImageService = $calendarImageService;
     }
 
     /**
@@ -260,6 +264,13 @@ class PublicApiController extends Controller {
             'showSlideshow' => $effectiveConfig['showSlideshow'],
             'showWeather' => $effectiveConfig['showWeather'],
             'showCalendar' => $effectiveConfig['showCalendar'],
+            'calendarImageUrl' => !empty($effectiveConfig['calendarImageFileId'])
+                ? $this->urlGenerator->linkToRouteAbsolute('digitalsignage.publicApi.getCalendarImage', [
+                    'token' => $token,
+                    'v' => (int)$effectiveConfig['calendarImageFileId'],
+                ])
+                : null,
+            'calendarImagePercent' => $effectiveConfig['calendarImagePercent'],
             'headerTitleSource' => $effectiveConfig['headerTitleSource'],
             'activePresetId' => $effectiveConfig['activePresetId'],
             'activePresetName' => $effectiveConfig['activePresetName'],
@@ -339,6 +350,42 @@ class PublicApiController extends Controller {
             $response = new StreamResponse($file->fopen('r'));
         } catch (\OCP\Files\NotFoundException | \OCP\Files\NotPermittedException $e) {
             return new JSONResponse(['error' => 'The selected sound file is unavailable'], 404);
+        }
+
+        $response->addHeader('Content-Type', $file->getMimeType());
+        $response->addHeader('Content-Length', (string)$file->getSize());
+        $response->addHeader('Cache-Control', 'no-store');
+        $response->addHeader('X-Content-Type-Options', 'nosniff');
+        return $response;
+    }
+
+    /**
+     * @PublicPage
+     * @NoCSRFRequired
+     */
+    #[PublicPage]
+    #[NoCSRFRequired]
+    public function getCalendarImage(string $token): Response {
+        $display = $this->validateToken($token);
+        if (!$display) {
+            return new JSONResponse(['error' => 'Invalid token'], 403);
+        }
+
+        $effectiveConfig = $this->displayConfigService->getEffectiveConfig($display);
+        $fileId = (int)($effectiveConfig['calendarImageFileId'] ?? 0);
+        if ($fileId < 1 || ($effectiveConfig['showCalendar'] ?? false) !== true) {
+            return new JSONResponse(['error' => 'No calendar image is configured'], 404);
+        }
+
+        $file = $this->calendarImageService->findById($display->getUserId(), $fileId);
+        if ($file === null) {
+            return new JSONResponse(['error' => 'The selected calendar image is unavailable'], 404);
+        }
+
+        try {
+            $response = new StreamResponse($file->fopen('r'));
+        } catch (\OCP\Files\NotFoundException | \OCP\Files\NotPermittedException $e) {
+            return new JSONResponse(['error' => 'The selected calendar image is unavailable'], 404);
         }
 
         $response->addHeader('Content-Type', $file->getMimeType());

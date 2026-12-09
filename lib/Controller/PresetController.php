@@ -7,6 +7,7 @@ namespace OCA\DigitalSignage\Controller;
 use OCA\DigitalSignage\Db\Preset;
 use OCA\DigitalSignage\Db\PresetMapper;
 use OCA\DigitalSignage\Db\TokenMapper;
+use OCA\DigitalSignage\Service\CalendarImageService;
 use OCA\DigitalSignage\Service\PresetService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
@@ -16,6 +17,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 class PresetController extends Controller {
     private PresetMapper $presetMapper;
     private TokenMapper $tokenMapper;
+    private CalendarImageService $calendarImageService;
     private PresetService $presetService;
     private ?string $userId;
 
@@ -24,12 +26,14 @@ class PresetController extends Controller {
         IRequest $request,
         PresetMapper $presetMapper,
         TokenMapper $tokenMapper,
+        CalendarImageService $calendarImageService,
         PresetService $presetService,
         ?string $userId
     ) {
         parent::__construct($appName, $request);
         $this->presetMapper = $presetMapper;
         $this->tokenMapper = $tokenMapper;
+        $this->calendarImageService = $calendarImageService;
         $this->presetService = $presetService;
         $this->userId = $userId;
     }
@@ -77,7 +81,10 @@ class PresetController extends Controller {
         string $calendar_names = '[]',
         string $calendar_exclude = '[]',
         int $slide_interval = 10,
-        string $recursive_media = '0'
+        string $recursive_media = '0',
+        string $calendar_image_file_path = '',
+        string $calendar_image_clear_file = '0',
+        int $calendar_image_percent = 25
     ): JSONResponse {
         try {
             if (trim($name) === '') {
@@ -88,6 +95,13 @@ class PresetController extends Controller {
             }
             if ($show_slideshow !== '1' && $show_weather !== '1' && $show_calendar !== '1') {
                 return new JSONResponse(['error' => 'At least one widget must be enabled'], 400);
+            }
+            $calendarImageFileId = null;
+            if (trim($calendar_image_file_path) !== '') {
+                $calendarImageFileId = $this->resolveCalendarImageFileId($calendar_image_file_path);
+                if ($calendarImageFileId === null) {
+                    return new JSONResponse(['error' => 'Select an accessible image file'], 400);
+                }
             }
 
             $imageOrderMode = $this->readImageOrderMode($image_order_mode);
@@ -108,6 +122,8 @@ class PresetController extends Controller {
             $preset->setShowEventDescription($show_event_description === '1' ? '1' : '0');
             $preset->setCalendarNames($this->presetService->normalizeCalendarNames($calendar_names));
             $preset->setCalendarExclude($this->presetService->normalizeCalendarExclude($calendar_exclude));
+            $preset->setCalendarImageFileId($calendarImageFileId);
+            $preset->setCalendarImagePercent(max(10, min(70, $calendar_image_percent)));
             $preset->setSlideInterval(max(5, min(300, $slide_interval)));
             $preset->setCreatedAt($now);
             $preset->setUpdatedAt($now);
@@ -140,7 +156,10 @@ class PresetController extends Controller {
         string $calendar_names = '[]',
         string $calendar_exclude = '[]',
         int $slide_interval = 10,
-        string $recursive_media = '0'
+        string $recursive_media = '0',
+        string $calendar_image_file_path = '',
+        string $calendar_image_clear_file = '0',
+        int $calendar_image_percent = 25
     ): JSONResponse {
         try {
             $preset = $this->presetMapper->findForUser($id, (string)$this->userId);
@@ -153,6 +172,15 @@ class PresetController extends Controller {
             }
             if ($show_slideshow !== '1' && $show_weather !== '1' && $show_calendar !== '1') {
                 return new JSONResponse(['error' => 'At least one widget must be enabled'], 400);
+            }
+            if ($calendar_image_clear_file === '1') {
+                $preset->setCalendarImageFileId(null);
+            } elseif (trim($calendar_image_file_path) !== '') {
+                $calendarImageFileId = $this->resolveCalendarImageFileId($calendar_image_file_path);
+                if ($calendarImageFileId === null) {
+                    return new JSONResponse(['error' => 'Select an accessible image file'], 400);
+                }
+                $preset->setCalendarImageFileId($calendarImageFileId);
             }
 
             $imageOrderMode = $this->readImageOrderMode($image_order_mode);
@@ -170,6 +198,7 @@ class PresetController extends Controller {
             $preset->setShowEventDescription($show_event_description === '1' ? '1' : '0');
             $preset->setCalendarNames($this->presetService->normalizeCalendarNames($calendar_names));
             $preset->setCalendarExclude($this->presetService->normalizeCalendarExclude($calendar_exclude));
+            $preset->setCalendarImagePercent(max(10, min(70, $calendar_image_percent)));
             $preset->setSlideInterval(max(5, min(300, $slide_interval)));
             $preset->setUpdatedAt(time());
 
@@ -208,6 +237,8 @@ class PresetController extends Controller {
             $copy->setShowEventDescription($source->getShowEventDescription());
             $copy->setCalendarNames($source->getCalendarNames() ?: '[]');
             $copy->setCalendarExclude($source->getCalendarExclude() ?: '[]');
+            $copy->setCalendarImageFileId($source->getCalendarImageFileId());
+            $copy->setCalendarImagePercent($source->getCalendarImagePercent() ?: 25);
             $copy->setSlideInterval($source->getSlideInterval());
             $copy->setCreatedAt(time());
             $copy->setUpdatedAt(time());
@@ -248,6 +279,11 @@ class PresetController extends Controller {
     private function readImageOrderMode(string $fallback = 'shuffle'): string {
         $requestValue = $this->request->getParam('image_order_mode', $this->request->getParam('imageOrderMode', $fallback));
         return $this->presetService->normalizeImageOrderMode(is_string($requestValue) ? $requestValue : $fallback);
+    }
+
+    private function resolveCalendarImageFileId(string $path): ?int {
+        $file = $this->calendarImageService->findByPath((string)$this->userId, $path);
+        return $file === null ? null : $file->getId();
     }
 
     private function getCloneName(string $sourceName, string $userId): string {

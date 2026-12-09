@@ -100,6 +100,7 @@
     <?php if (!isset($_['show_calendar']) || $_['show_calendar'] === true): ?>
     <div class="right">
       <div class="calendar" id="calendar">Loading calendar...</div>
+      <img class="calendar-image" id="calendar-image" alt="" hidden />
     </div>
     <?php endif; ?>
   </div>

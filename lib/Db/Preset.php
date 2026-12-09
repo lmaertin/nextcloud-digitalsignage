@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\DigitalSignage\Db;
 
 use OCP\AppFramework\Db\Entity;
+use OCP\DB\Types;
 
 /**
  * @method string getUserId()
@@ -37,6 +38,10 @@ use OCP\AppFramework\Db\Entity;
  * @method void setCalendarNames(string $calendarNames)
  * @method string getCalendarExclude()
  * @method void setCalendarExclude(string $calendarExclude)
+ * @method int|null getCalendarImageFileId()
+ * @method void setCalendarImageFileId(?int $calendarImageFileId)
+ * @method int getCalendarImagePercent()
+ * @method void setCalendarImagePercent(int $calendarImagePercent)
  * @method int getSlideInterval()
  * @method void setSlideInterval(int $slideInterval)
  * @method int getCreatedAt()
@@ -60,6 +65,8 @@ class Preset extends Entity {
     protected $showEventDescription;
     protected $calendarNames;
     protected $calendarExclude;
+    protected $calendarImageFileId;
+    protected $calendarImagePercent;
     protected $timeZone;
     protected $slideInterval;
     protected $createdAt;
@@ -81,6 +88,8 @@ class Preset extends Entity {
         $this->addType('showEventDescription', 'string');
         $this->addType('calendarNames', 'string');
         $this->addType('calendarExclude', 'string');
+        $this->addType('calendarImageFileId', Types::BIGINT);
+        $this->addType('calendarImagePercent', 'integer');
         $this->addType('timeZone', 'string');
         $this->addType('slideInterval', 'integer');
         $this->addType('createdAt', 'integer');

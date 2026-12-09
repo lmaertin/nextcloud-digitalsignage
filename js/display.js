@@ -265,6 +265,23 @@ function applyRuntimeConfig() {
   const showSlideshow = config.showSlideshow !== false;
   const showWeather = config.showWeather !== false;
   const showCalendar = config.showCalendar !== false;
+  const calendarImage = document.getElementById('calendar-image');
+  const imagePercent = Math.max(10, Math.min(70, Number(config.calendarImagePercent) || 25));
+  document.querySelector('.right')?.style.setProperty('--calendar-image-share', `${imagePercent}%`);
+  if (calendarImage) {
+    const imageUrl = showCalendar && typeof config.calendarImageUrl === 'string' ? config.calendarImageUrl : '';
+    if (imageUrl === '') {
+      calendarImage.hidden = true;
+      calendarImage.onload = null;
+      calendarImage.onerror = null;
+      calendarImage.removeAttribute('src');
+    } else if (calendarImage.getAttribute('src') !== imageUrl) {
+      calendarImage.hidden = true;
+      calendarImage.onload = () => { calendarImage.hidden = false; };
+      calendarImage.onerror = () => { calendarImage.hidden = true; };
+      calendarImage.src = imageUrl;
+    }
+  }
   const visibleWidgets = [showSlideshow, showWeather, showCalendar].filter(Boolean).length;
   const combination = showSlideshow && showWeather && showCalendar
     ? 'all'

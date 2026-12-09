@@ -74,6 +74,8 @@ class PresetService {
             'showEventDescription' => ($preset->getShowEventDescription() ?? '0') === '1',
             'calendarNames' => json_decode($preset->getCalendarNames() ?: '[]', true) ?: [],
             'calendarExclude' => json_decode($preset->getCalendarExclude() ?: '[]', true) ?: [],
+            'calendarImageFileId' => $preset->getCalendarImageFileId(),
+            'calendarImagePercent' => $preset->getCalendarImagePercent() ?: 25,
             'slideInterval' => $preset->getSlideInterval(),
             'createdAt' => $preset->getCreatedAt(),
             'updatedAt' => $preset->getUpdatedAt(),
