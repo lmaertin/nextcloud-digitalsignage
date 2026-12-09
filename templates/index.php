@@ -58,8 +58,12 @@ $assetVersion = static fn (string $relativePath): string => (string)@filemtime(_
             <p class="ds-settings-group-subtitle"><?php p($l->t('Adjust column proportions for the display layout.')); ?></p>
             <div class="ds-form-grid">
               <div class="ds-form-group">
-                <label for="content_split_ratio" class="ds-label"><?php p($l->t('Slideshow width percent')); ?></label>
-                <input type="number" id="content_split_ratio" name="content_split_ratio" value="<?php p($_['content_split_ratio'] ?? '50'); ?>" min="15" max="85" step="1" class="ds-input" />
+                <label for="content_split_ratio" class="ds-label">
+                  <?php p($l->t('Slideshow width percent')); ?>
+                  <output id="content-split-ratio-value" for="content_split_ratio" class="ds-hint"><?php p($_['content_split_ratio'] ?? '50'); ?>%</output>
+                </label>
+                <input type="range" id="content_split_ratio" name="content_split_ratio" value="<?php p($_['content_split_ratio'] ?? '50'); ?>" min="15" max="85" step="1" class="ds-input ds-range" />
+                <span class="ds-hint">15% – 85%</span>
                 <span class="ds-hint"><?php p($l->t('Width of the slideshow column. The remaining width is used for the calendar/weather column.')); ?></span>
               </div>
             </div>

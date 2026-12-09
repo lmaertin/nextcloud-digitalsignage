@@ -72,7 +72,7 @@ Instant messages are delivered to one display at a time. The control token is us
       - **Auto-prompt for fullscreen**: When enabled, displays an optional dialog asking users to activate fullscreen mode when opening the display
       - Useful for kiosk setups and dedicated display devices
       - Can be declined without affecting functionality
-      - **Slideshow width in percent**: Controls how much width the image area uses in the standard split layout (15–85%); the remaining space is used by calendar and weather
+      - **Slideshow width in percent**: Use the slider to set the image area's width in the standard split layout (15–85%); the remaining space is used by calendar and weather. Existing width settings are retained.
       - **Media refresh interval (minutes)**: How often the display checks the media folder for changes; use `0` to disable this check
 
    **Color Customization:**
@@ -180,12 +180,12 @@ When widgets are disabled in a preset, the public display adapts automatically:
 
 - **Slideshow only**: Uses the full available height and width
 - **Weather only or calendar only**: Uses the full available display area
-- **Slideshow and weather**: Slideshow uses the larger area and weather is shown in a narrow vertical column
+- **Slideshow and weather**: Slideshow uses the configured width and weather uses the remaining space
 - **Slideshow and calendar**: Uses a two-column layout
 - **Weather and calendar**: Weather uses a narrow vertical column and calendar receives the remaining space
 - **All widgets**: Uses the standard slideshow, weather and calendar layout
 
-On small or portrait displays, the layout falls back to a vertical arrangement with internal scrolling where necessary.
+The weather forecast and calendar adapt to the available width. On small or portrait screens, the layout becomes vertical and the display or individual panels can scroll when needed. On normal landscape displays, overflowing content is clipped without scrollbars.
 
 **Fullscreen Features:**
 
