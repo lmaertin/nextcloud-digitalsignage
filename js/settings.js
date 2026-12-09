@@ -50,6 +50,8 @@ const API_URLS = {
   clone: dataNode?.getAttribute('data-clone-url'),
   activatePreset: dataNode?.getAttribute('data-activate-preset-url'),
   delete: dataNode?.getAttribute('data-delete-url'),
+  locationSearch: dataNode?.getAttribute('data-location-search-url'),
+  locationTimezone: dataNode?.getAttribute('data-location-timezone-url'),
   presetList: dataNode?.getAttribute('data-preset-list-url'),
   presetCreate: dataNode?.getAttribute('data-preset-create-url'),
   presetUpdate: dataNode?.getAttribute('data-preset-update-url'),
@@ -540,9 +542,7 @@ async function searchDisplayLocation(displayId, button) {
 
   button.disabled = true;
   try {
-    const response = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=${encodeURIComponent(query)}`, {
-      headers: {Accept: 'application/json'}
-    });
+    const response = await fetchJson(`${API_URLS.locationSearch}?q=${encodeURIComponent(query)}`, {method: 'GET'});
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
@@ -577,7 +577,7 @@ async function applyDisplayLocation(displayId, select) {
   container.querySelector('[data-display-longitude]').value = result.lon;
 
   try {
-    const response = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(result.lat)}&longitude=${encodeURIComponent(result.lon)}&timezone=auto&current=temperature_2m`);
+    const response = await fetchJson(`${API_URLS.locationTimezone}?latitude=${encodeURIComponent(result.lat)}&longitude=${encodeURIComponent(result.lon)}`, {method: 'GET'});
     if (!response.ok) {
       return;
     }
@@ -597,9 +597,7 @@ async function searchCreateLocation(input) {
   }
 
   try {
-    const response = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(query)}`, {
-      headers: {Accept: 'application/json'}
-    });
+    const response = await fetchJson(`${API_URLS.locationSearch}?q=${encodeURIComponent(query)}`, {method: 'GET'});
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
@@ -612,7 +610,7 @@ async function searchCreateLocation(input) {
 
     document.getElementById('display-create-latitude').value = result.lat;
     document.getElementById('display-create-longitude').value = result.lon;
-    const timezoneResponse = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(result.lat)}&longitude=${encodeURIComponent(result.lon)}&timezone=auto&current=temperature_2m`);
+    const timezoneResponse = await fetchJson(`${API_URLS.locationTimezone}?latitude=${encodeURIComponent(result.lat)}&longitude=${encodeURIComponent(result.lon)}`, {method: 'GET'});
     if (timezoneResponse.ok) {
       const location = await timezoneResponse.json();
       document.getElementById('display-create-timezone').value = location.timezone || '';

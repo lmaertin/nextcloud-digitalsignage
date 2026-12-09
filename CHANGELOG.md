@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Apply the configured slideshow width when displaying media with weather or calendar (#40).
+- Fix the display location search by proxying OpenStreetMap and Open-Meteo requests through the Nextcloud server instead of calling them from the browser.
 - Adapt weather and calendar layouts to narrow columns and small screens without overlapping text.
 
 ## [0.9.6] - 2026-12-04

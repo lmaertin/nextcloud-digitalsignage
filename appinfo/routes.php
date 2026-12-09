@@ -17,6 +17,8 @@ return [
         ['name' => 'api#getEventTitles', 'url' => '/api/event-titles', 'verb' => 'GET'],
         ['name' => 'api#getImages', 'url' => '/api/images', 'verb' => 'GET'],
         ['name' => 'api#getImage', 'url' => '/api/image', 'verb' => 'GET'],
+        ['name' => 'location#search', 'url' => '/api/location/search', 'verb' => 'GET'],
+        ['name' => 'location#timezone', 'url' => '/api/location/timezone', 'verb' => 'GET'],
         ['name' => 'preset#list', 'url' => '/api/presets', 'verb' => 'GET'],
         ['name' => 'preset#create', 'url' => '/api/presets', 'verb' => 'POST'],
         ['name' => 'preset#update', 'url' => '/api/presets/{id}', 'verb' => 'PUT'],
