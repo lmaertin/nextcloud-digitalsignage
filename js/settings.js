@@ -1276,6 +1276,19 @@ function resetColorsToDefaults() {
   });
 }
 
+function updateLayoutSliderValue() {
+  const input = document.getElementById('content_split_ratio');
+  const value = document.getElementById('content-split-ratio-value');
+  if (input && value) {
+    value.textContent = `${input.value}%`;
+  }
+}
+
+function initLayoutSlider() {
+  document.getElementById('content_split_ratio')?.addEventListener('input', updateLayoutSliderValue);
+  updateLayoutSliderValue();
+}
+
 function resetLayoutToDefaults() {
   const defaults = {
     content_split_ratio: '50'
@@ -1287,6 +1300,7 @@ function resetLayoutToDefaults() {
       input.value = value;
     }
   });
+  updateLayoutSliderValue();
 }
 
 function resetMessageStyleToDefaults() {
@@ -1558,6 +1572,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   initExcludeTags();
   syncColorPickers();
+  initLayoutSlider();
   initMessageStylePreview();
   initNotificationSoundControls();
   resetPresetForm();

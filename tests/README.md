@@ -54,7 +54,7 @@ The shared picker wrapper uses Dialogs 4 for Nextcloud 25–27, Dialogs 5 for
 The picker and notification sound controls have standalone JavaScript tests, runnable with Deno:
 
 ```bash
-deno test --allow-read=js/settings.js tests/notification-sound-controls.test.js tests/preset-folder-picker.test.js tests/picker.test.js
+deno test --allow-read=js/settings.js tests/notification-sound-controls.test.js tests/preset-folder-picker.test.js tests/picker.test.js tests/layout-slider.test.js
 ```
 
 ## Coverage
