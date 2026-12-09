@@ -181,7 +181,7 @@ When widgets are disabled in a preset, the public display adapts automatically:
 - **Slideshow only**: Uses the full available height and width
 - **Weather only or calendar only**: Uses the full available display area
 - **Slideshow and weather**: Slideshow uses the configured width and weather uses the remaining space
-- **Slideshow and calendar**: Uses a two-column layout
+- **Slideshow and calendar**: Slideshow uses the configured width and calendar uses the remaining space
 - **Weather and calendar**: Weather uses a narrow vertical column and calendar receives the remaining space
 - **All widgets**: Uses the standard slideshow, weather and calendar layout
 

@@ -301,6 +301,10 @@ body[data-widget-combination='slideshow-weather'] .weather-container {
   justify-content: safe center;
 }
 
+body[data-widget-combination='slideshow-calendar'] .container {
+  grid-template-columns: minmax(0, var(--content-split-ratio)) minmax(0, 1fr);
+}
+
 body[data-widget-combination='slideshow-calendar'] .left,
 body[data-widget-combination='weather-calendar'] .left {
   grid-column: 1;
