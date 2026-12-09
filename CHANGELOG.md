@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Allow each preset to display an optional, horizontally centered image inside the calendar widget, below the calendar, with an adjustable share of the calendar area.
+
 ### Changed
 
 - Replace the slideshow width input with a 15–85% slider while preserving existing settings (#40).

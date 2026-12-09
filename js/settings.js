@@ -151,6 +151,9 @@ function getPresetFormData() {
     show_event_description: document.getElementById('preset-show-event-description').checked ? '1' : '0',
     calendar_names: JSON.stringify(Array.from(calendarSelect.selectedOptions).map((option) => option.value)),
     calendar_exclude: document.getElementById('preset-calendar-exclude').value,
+    calendar_image_file_path: document.getElementById('preset-calendar-image-path').value,
+    calendar_image_clear_file: document.getElementById('preset-calendar-image-clear-file').value,
+    calendar_image_percent: parseInt(document.getElementById('preset-calendar-image-percent').value, 10) || 25,
   };
 }
 
@@ -171,6 +174,8 @@ function resetPresetForm() {
   syncPresetFullscreenSlideshow();
   populatePresetCalendars([]);
   setPresetExcludeTags([]);
+  setPresetCalendarImage('', false);
+  setPresetCalendarImagePercent(25);
   document.getElementById('save-preset-btn').textContent = translate('Save preset');
   document.getElementById('cancel-preset-edit-btn').style.display = 'inline-flex';
 }
@@ -229,6 +234,8 @@ function fillPresetForm(preset) {
   syncPresetFullscreenSlideshow();
   populatePresetCalendars(preset.calendarNames || []);
   setPresetExcludeTags(preset.calendarExclude || []);
+  setPresetCalendarImage('', Number(preset.calendarImageFileId) > 0);
+  setPresetCalendarImagePercent(preset.calendarImagePercent || 25);
   document.getElementById('save-preset-btn').textContent = translate('Update preset');
   document.getElementById('cancel-preset-edit-btn').style.display = 'inline-flex';
 }
@@ -958,6 +965,19 @@ function setPresetFolder(path) {
   document.getElementById('preset-folder-status').textContent = '';
 }
 
+function setPresetCalendarImagePercent(percent) {
+  document.getElementById('preset-calendar-image-percent').value = String(percent);
+  document.getElementById('preset-calendar-image-percent-value').textContent = `${percent}%`;
+}
+
+function setPresetCalendarImage(path, isExisting = false) {
+  document.getElementById('preset-calendar-image-path').value = path;
+  document.getElementById('preset-calendar-image-clear-file').value = '0';
+  document.getElementById('preset-calendar-image-existing').value = isExisting && path === '' ? '1' : '0';
+  document.getElementById('calendar-image-file-status').textContent = path
+    || (isExisting ? translate('An image is selected.') : translate('No image selected.'));
+}
+
 async function choosePresetFolder() {
   const status = document.getElementById('preset-folder-status');
   try {
@@ -975,6 +995,26 @@ async function choosePresetFolder() {
     }
   } catch (error) {
     console.error('Error selecting folder:', error);
+    status.textContent = translate('The Nextcloud file picker is unavailable.');
+  }
+}
+
+async function chooseCalendarImage() {
+  const status = document.getElementById('calendar-image-file-status');
+  try {
+    const path = await openFilePicker(
+      translate('Choose image file'), ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], false
+    );
+    if (path === null) {
+      return;
+    }
+    if (typeof path === 'string' && path !== '') {
+      setPresetCalendarImage(path);
+    } else {
+      throw new Error('Invalid image selected');
+    }
+  } catch (error) {
+    console.error('Error selecting calendar image:', error);
     status.textContent = translate('The Nextcloud file picker is unavailable.');
   }
 }
@@ -1554,6 +1594,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   document.getElementById('new-preset-btn')?.addEventListener('click', () => showPresetEditor());
   document.getElementById('choose-preset-folder-btn')?.addEventListener('click', choosePresetFolder);
+  document.getElementById('choose-calendar-image-btn')?.addEventListener('click', chooseCalendarImage);
+  document.getElementById('preset-calendar-image-percent')?.addEventListener('input', (event) => {
+    setPresetCalendarImagePercent(event.target.value);
+  });
+  document.getElementById('remove-calendar-image-btn')?.addEventListener('click', () => {
+    document.getElementById('preset-calendar-image-path').value = '';
+    document.getElementById('preset-calendar-image-clear-file').value = '1';
+    document.getElementById('preset-calendar-image-existing').value = '0';
+    document.getElementById('calendar-image-file-status').textContent = translate('No image selected.');
+  });
   document.querySelectorAll('.save-settings-btn').forEach((button) => {
     button.addEventListener('click', saveSettings);
   });

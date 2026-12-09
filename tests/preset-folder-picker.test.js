@@ -33,3 +33,47 @@ Deno.test('folder picker retains a deeply nested path and leaves it unchanged on
     throw new Error('Cancelling changed the selected folder');
   }
 });
+
+Deno.test('calendar image picker only requests supported image types and retains selection on cancellation', async () => {
+  const imagePath = { value: '' };
+  const clearFile = { value: '0' };
+  const existingImage = { value: '0' };
+  const status = { textContent: '' };
+  let selectedPath = '/Logos/signage.png';
+  let mimeTypes;
+  let directories;
+  const document = {
+    querySelector: () => null,
+    addEventListener: () => {},
+    getElementById: (id) => ({
+      'preset-calendar-image-path': imagePath,
+      'preset-calendar-image-clear-file': clearFile,
+      'preset-calendar-image-existing': existingImage,
+      'calendar-image-file-status': status,
+    })[id],
+  };
+  const window = {
+    DigitalSignagePicker: async (_title, acceptedTypes, allowDirectories) => {
+      mimeTypes = acceptedTypes;
+      directories = allowDirectories;
+      return selectedPath;
+    },
+  };
+  const choose = new Function('document', 'window', `${source}\nreturn chooseCalendarImage;`)(document, window);
+
+  await choose();
+  if (imagePath.value !== '/Logos/signage.png'
+    || clearFile.value !== '0'
+    || existingImage.value !== '0'
+    || status.textContent !== imagePath.value
+    || directories !== false
+    || mimeTypes.join(',') !== 'image/jpeg,image/png,image/gif,image/webp') {
+    throw new Error('The image selection was not retained with the expected picker filter');
+  }
+
+  selectedPath = null;
+  await choose();
+  if (imagePath.value !== '/Logos/signage.png' || clearFile.value !== '0' || existingImage.value !== '0') {
+    throw new Error('Cancelling changed the selected image');
+  }
+});

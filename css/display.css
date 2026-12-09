@@ -32,11 +32,13 @@
 }
 
 body {
+  display: flex;
+  flex-direction: column;
   font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
   background: var(--bg-primary);
   color: var(--text-primary);
   overflow-x: hidden;
-  height: 100vh;
+  height: 100dvh;
   line-height: 1.6;
   margin: 0;
   padding: 0;
@@ -231,10 +233,11 @@ body[data-message-position='bottom'] .instant-message-overlay {
 .container {
   display: grid;
   grid-template-columns: minmax(0, var(--content-split-ratio)) minmax(0, calc(100% - var(--content-split-ratio)));
-  gap: 1rem;
-  height: calc(100dvh - 45px);
+  gap: 0.6rem;
+  flex: 1 1 auto;
   min-height: 0;
-  padding: 1rem;
+  height: auto;
+  padding: 0.6rem;
   max-width: 100vw;
   box-sizing: border-box;
 }
@@ -256,18 +259,22 @@ body[data-widget-layout='partial'] .container {
 }
 
 body[data-widget-layout='single'] .container {
-  display: block;
+  display: flex;
+  flex-direction: column;
 }
 
-body[data-widget-layout='single'] .left,
-body[data-widget-layout='single'] .right {
+body[data-widget-layout='single'] .left {
   display: contents;
 }
 
 body[data-widget-layout='single'] .slideshow-box,
-body[data-widget-layout='single'] .weather-box,
-body[data-widget-layout='single'] .calendar {
-  min-height: calc(100vh - 77px);
+body[data-widget-layout='single'] .weather-box {
+  flex: 1 1 auto;
+}
+
+body[data-widget-layout='single'] .right {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 body[data-widget-combination='slideshow-weather'] .container {
@@ -335,14 +342,12 @@ body[data-widget-combination='all'] .weather-box {
 }
 
 body[data-widget-combination='slideshow'] .slideshow-box,
-body[data-widget-combination='weather'] .weather-box,
-body[data-widget-combination='calendar'] .calendar {
-  min-height: calc(100vh - 77px);
+body[data-widget-combination='weather'] .weather-box {
+  min-height: 0;
 }
 
 body[data-widget-combination='slideshow'] .container {
   display: block;
-  height: calc(100dvh - 45px);
 }
 
 body[data-widget-combination='slideshow'] .left {
@@ -386,8 +391,8 @@ body[data-widget-combination='slideshow'] .slideshow {
   min-height: 0;
   overflow: hidden;
   background: var(--gradient-card);
-  border-radius: 20px;
-  padding: 0.6rem;
+  border-radius: 16px;
+  padding: 0.4rem;
   box-shadow: var(--shadow-card);
   border: 2px solid var(--border-color);
 }
@@ -484,7 +489,6 @@ body[data-widget-combination='slideshow'] .slideshow {
   justify-content: center;
   align-items: center;
   text-align: center;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   min-width: 8rem;
 }
 
@@ -517,13 +521,20 @@ body[data-widget-combination='slideshow'] .slideshow {
   letter-spacing: 0.01em;
 }
 
+/* Innere Wetter-Elemente nutzen den Hintergrund der Karte wie der Kalender */
+.weather-box .glass-card {
+  background: transparent;
+  backdrop-filter: none;
+  border: 0;
+  box-shadow: none;
+}
+
 /* Wetterbox - In separater Box */
 .weather {
   flex: 1;
   min-width: 0;
   padding: 0.4rem;
   color: var(--text-primary);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 }
 
 .location {
@@ -548,16 +559,15 @@ body[data-widget-combination='slideshow'] .slideshow {
   align-items: center;
   text-align: center;
   min-width: 0;
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(8px);
-  border-radius: 8px;
+  background: var(--bg-card);
+  border-radius: 12px;
   padding: 0.3rem 0.15rem;
   transition: all 0.3s ease;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: var(--shadow-card);
 }
 
 .forecast-day:hover {
-  background: rgba(255, 255, 255, 0.15);
+  box-shadow: var(--shadow-hover);
   transform: translateY(-1px);
 }
 
@@ -647,25 +657,43 @@ body[data-widget-combination='slideshow'] .slideshow {
   /* Entfernt für ruhigeres Design */
 }
 
-/* Rechte Spalte - Termine */
+/* Calendar widget: calendar list with optional image below */
 .right {
   display: flex;
   flex-direction: column;
   container-type: inline-size;
+  gap: 0.5rem;
   background: var(--gradient-card);
-  border-radius: 20px;
-  padding: clamp(0.5rem, 4%, 1.5rem);
+  border-radius: 16px;
+  padding: clamp(0.4rem, 3%, 1rem);
   box-shadow: var(--shadow-card);
   border: 2px solid var(--border-color);
   min-height: 0;
 }
 
+.calendar-image[hidden] {
+  display: none;
+}
+
 /* Kalender-Bereich */
 .calendar {
   flex: 1;
+  min-height: 0;
   overflow: hidden;
   padding-right: 0.5rem;
   position: relative;
+}
+
+.calendar-image {
+  display: block;
+  flex: 0 0 var(--calendar-image-share, 25%);
+  align-self: center;
+  width: auto;
+  max-width: 100%;
+  min-height: 0;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
 }
 
 .calendar::after {
@@ -810,8 +838,9 @@ body[data-widget-combination='slideshow'] .slideshow {
     grid-template-columns: 1fr;
     grid-template-rows: max-content minmax(max(18rem, 50vh), 1fr);
     gap: 1.5rem;
-    padding: 1.5rem;
-    height: calc(100dvh - 45px);
+    padding: 0.8rem;
+    height: auto;
+    flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
   }
@@ -900,6 +929,7 @@ body[data-widget-combination='slideshow'] .slideshow {
 
   .right {
     min-height: 0;
+    height: auto;
     order: 2;
     overflow: hidden;
   }
@@ -923,10 +953,6 @@ body[data-widget-combination='slideshow'] .slideshow {
   body[data-widget-combination='slideshow-weather'] .slideshow-box,
   body[data-widget-combination='slideshow-weather'] .weather-box {
     height: auto;
-  }
-
-  .calendar::after {
-    display: none;
   }
 
 }
