@@ -76,6 +76,7 @@ class DisplayConfigService {
             'calendarImageFileId' => null,
             'calendarImagePercent' => 25,
             'calendarQrContent' => '',
+            'calendarImageText' => '',
             'autoFullscreenPrompt' => $this->config->getAppValue('digitalsignage', 'auto_fullscreen_prompt', '0') === '1',
             'textSizes' => TextSizeConfig::getConfiguredSizes($this->config),
             'textSizeCssVariables' => TextSizeConfig::toCssVariables(TextSizeConfig::getConfiguredSizes($this->config)),
@@ -133,6 +134,7 @@ class DisplayConfigService {
                 $effective['calendarImageFileId'] = $preset->getCalendarImageFileId();
                 $effective['calendarImagePercent'] = max(10, min(70, (int)($preset->getCalendarImagePercent() ?: 25)));
                 $effective['calendarQrContent'] = (string)($preset->getCalendarQrContent() ?? '');
+                $effective['calendarImageText'] = (string)($preset->getCalendarImageText() ?? '');
                 $effective['activePresetName'] = $preset->getName();
             }
         }

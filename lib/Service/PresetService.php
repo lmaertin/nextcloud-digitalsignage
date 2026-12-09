@@ -77,6 +77,7 @@ class PresetService {
             'calendarImageFileId' => $preset->getCalendarImageFileId(),
             'calendarImagePercent' => $preset->getCalendarImagePercent() ?: 25,
             'calendarQrContent' => $preset->getCalendarQrContent() ?? '',
+            'calendarImageText' => $preset->getCalendarImageText() ?? '',
             'slideInterval' => $preset->getSlideInterval(),
             'createdAt' => $preset->getCreatedAt(),
             'updatedAt' => $preset->getUpdatedAt(),

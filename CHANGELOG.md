@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Allow each preset to display an optional, horizontally centered image inside the calendar widget, below the calendar, with an adjustable share of the calendar area.
-- Allow the image below the calendar to be a QR code generated in the browser from a text or link (up to 300 characters).
+- Allow the image below the calendar to be a QR code generated in the browser from a text or link (up to 300 characters); QR codes containing a web address are clickable.
+- Allow an optional text (up to 300 characters) beside the image or QR code below the calendar.
 
 ### Changed
 

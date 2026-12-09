@@ -156,6 +156,7 @@ function getPresetFormData() {
     calendar_image_file_path: isQrMode ? '' : document.getElementById('preset-calendar-image-path').value,
     calendar_image_clear_file: isQrMode && qrContent === '' ? '1' : document.getElementById('preset-calendar-image-clear-file').value,
     calendar_qr_content: isQrMode ? qrContent : '',
+    calendar_image_text: document.getElementById('preset-calendar-image-text').value.trim(),
     calendar_image_percent: parseInt(document.getElementById('preset-calendar-image-percent').value, 10) || 25,
   };
 }
@@ -179,6 +180,7 @@ function resetPresetForm() {
   setPresetExcludeTags([]);
   setPresetCalendarImage('', false);
   setPresetCalendarImageMode('image', '');
+  document.getElementById('preset-calendar-image-text').value = '';
   setPresetCalendarImagePercent(25);
   document.getElementById('save-preset-btn').textContent = translate('Save preset');
   document.getElementById('cancel-preset-edit-btn').style.display = 'inline-flex';
@@ -240,6 +242,7 @@ function fillPresetForm(preset) {
   setPresetExcludeTags(preset.calendarExclude || []);
   setPresetCalendarImage('', Number(preset.calendarImageFileId) > 0);
   setPresetCalendarImageMode(preset.calendarQrContent ? 'qr' : 'image', preset.calendarQrContent || '');
+  document.getElementById('preset-calendar-image-text').value = preset.calendarImageText || '';
   setPresetCalendarImagePercent(preset.calendarImagePercent || 25);
   document.getElementById('save-preset-btn').textContent = translate('Update preset');
   document.getElementById('cancel-preset-edit-btn').style.display = 'inline-flex';

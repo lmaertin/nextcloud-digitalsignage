@@ -44,6 +44,8 @@ use OCP\DB\Types;
  * @method void setCalendarImagePercent(int $calendarImagePercent)
  * @method string|null getCalendarQrContent()
  * @method void setCalendarQrContent(?string $calendarQrContent)
+ * @method string|null getCalendarImageText()
+ * @method void setCalendarImageText(?string $calendarImageText)
  * @method int getSlideInterval()
  * @method void setSlideInterval(int $slideInterval)
  * @method int getCreatedAt()
@@ -70,6 +72,7 @@ class Preset extends Entity {
     protected $calendarImageFileId;
     protected $calendarImagePercent;
     protected $calendarQrContent;
+    protected $calendarImageText;
     protected $timeZone;
     protected $slideInterval;
     protected $createdAt;
@@ -94,6 +97,7 @@ class Preset extends Entity {
         $this->addType('calendarImageFileId', Types::BIGINT);
         $this->addType('calendarImagePercent', 'integer');
         $this->addType('calendarQrContent', 'string');
+        $this->addType('calendarImageText', 'string');
         $this->addType('timeZone', 'string');
         $this->addType('slideInterval', 'integer');
         $this->addType('createdAt', 'integer');

@@ -240,7 +240,13 @@
         "The Nextcloud file picker is unavailable.": "Nextcloud-filvelgeren er ikke tilgjengelig.",
         "The selected sound could not be played.": "Den valgte lyden kunne ikke spilles av.",
         "Supported formats: MP3 and WAV. Choose a sound appropriate for your audience.": "Støttede formater: MP3 og WAV. Velg en lyd som passer for publikum.",
-        "If audio is blocked, click the public display once. Unattended kiosks need an autoplay browser policy.": "Hvis lyd er blokkert, klikker du én gang på den offentlige skjermen. Ubetjente kiosker trenger en nettleserpolicy for automatisk avspilling."
+        "If audio is blocked, click the public display once. Unattended kiosks need an autoplay browser policy.": "Hvis lyd er blokkert, klikker du én gang på den offentlige skjermen. Ubetjente kiosker trenger en nettleserpolicy for automatisk avspilling.",
+        "Image share of calendar area": "Bildets andel av kalenderområdet",
+        "Image from Files": "Bilde fra Filer",
+        "QR code": "QR-kode",
+        "Text or link encoded as QR code. Shorter content is easier to scan.": "Tekst eller lenke kodet som QR-kode. Kortere innhold er enklere å skanne.",
+        "Text next to image or QR code": "Tekst ved siden av bildet eller QR-koden",
+        "Optional. Shown beside the image or QR code. A QR code with a web address can also be clicked.": "Valgfritt. Vises ved siden av bildet eller QR-koden. En QR-kode med nettadresse kan også klikkes."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

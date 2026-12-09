@@ -240,7 +240,13 @@
         "Error loading tokens": "Erreur lors du chargement des jetons",
         "Please enter a name for the token": "Veuillez saisir un nom pour le jeton",
         "Press Enter to search. Location data provided by": "Appuyez sur Entrée pour rechercher. Données de localisation fournies par",
-        "Fill the screen with media, without margins or rounded corners; weather and calendar are hidden": "Remplir l'écran avec les médias, sans marges ni coins arrondis ; la météo et le calendrier sont masqués"
+        "Fill the screen with media, without margins or rounded corners; weather and calendar are hidden": "Remplir l'écran avec les médias, sans marges ni coins arrondis ; la météo et le calendrier sont masqués",
+        "Image share of calendar area": "Part de l'image dans la zone du calendrier",
+        "Image from Files": "Image depuis Fichiers",
+        "QR code": "Code QR",
+        "Text or link encoded as QR code. Shorter content is easier to scan.": "Texte ou lien encodé en code QR. Un contenu plus court est plus facile à scanner.",
+        "Text next to image or QR code": "Texte à côté de l'image ou du code QR",
+        "Optional. Shown beside the image or QR code. A QR code with a web address can also be clicked.": "Facultatif. Affiché à côté de l'image ou du code QR. Un code QR contenant une adresse web est également cliquable."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

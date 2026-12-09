@@ -167,6 +167,8 @@ OC.L10N.register(
     "Image from Files" : "Image from Files",
     "QR code" : "QR code",
     "Text or link encoded as QR code. Shorter content is easier to scan." : "Text or link encoded as QR code. Shorter content is easier to scan.",
+    "Text next to image or QR code" : "Text next to image or QR code",
+    "Optional. Shown beside the image or QR code. A QR code with a web address can also be clicked." : "Optional. Shown beside the image or QR code. A QR code with a web address can also be clicked.",
     "Image below calendar" : "Image below calendar",
     "Choose image" : "Choose image",
     "Remove image" : "Remove image",

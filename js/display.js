@@ -229,6 +229,15 @@ async function playInstantMessageSound() {
   }
 }
 
+function getHttpUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';
+  } catch (error) {
+    return '';
+  }
+}
+
 function createQrDataUrl(content) {
   if (typeof qrcode !== 'function') {
     return '';
@@ -282,23 +291,34 @@ function applyRuntimeConfig() {
   const showWeather = config.showWeather !== false;
   const showCalendar = config.showCalendar !== false;
   const calendarImage = document.getElementById('calendar-image');
-  const hasQrCode = showCalendar && typeof config.calendarQrContent === 'string' && config.calendarQrContent !== '';
-  const imagePercent = Math.max(hasQrCode ? 20 : 10, Math.min(70, Number(config.calendarImagePercent) || 25));
+  const calendarMedia = document.getElementById('calendar-media');
+  const calendarMediaLink = document.getElementById('calendar-media-link');
+  const calendarMediaText = document.getElementById('calendar-media-text');
+  const qrContent = showCalendar && typeof config.calendarQrContent === 'string' ? config.calendarQrContent : '';
+  const imagePercent = Math.max(qrContent !== '' ? 20 : 10, Math.min(70, Number(config.calendarImagePercent) || 25));
   document.querySelector('.right')?.style.setProperty('--calendar-image-share', `${imagePercent}%`);
-  if (calendarImage) {
-    const qrContent = showCalendar && typeof config.calendarQrContent === 'string' ? config.calendarQrContent : '';
+  if (calendarImage && calendarMedia && calendarMediaLink && calendarMediaText) {
     const imageUrl = qrContent !== ''
       ? createQrDataUrl(qrContent)
       : (showCalendar && typeof config.calendarImageUrl === 'string' ? config.calendarImageUrl : '');
+    const text = showCalendar && typeof config.calendarImageText === 'string' ? config.calendarImageText : '';
+    const linkUrl = getHttpUrl(qrContent);
+    if (linkUrl !== '') {
+      calendarMediaLink.setAttribute('href', linkUrl);
+    } else {
+      calendarMediaLink.removeAttribute('href');
+    }
+    calendarMediaText.textContent = text;
+    calendarMediaText.hidden = text === '';
     if (imageUrl === '') {
-      calendarImage.hidden = true;
+      calendarMedia.hidden = true;
       calendarImage.onload = null;
       calendarImage.onerror = null;
       calendarImage.removeAttribute('src');
     } else if (calendarImage.getAttribute('src') !== imageUrl) {
-      calendarImage.hidden = true;
-      calendarImage.onload = () => { calendarImage.hidden = false; };
-      calendarImage.onerror = () => { calendarImage.hidden = true; };
+      calendarMedia.hidden = true;
+      calendarImage.onload = () => { calendarMedia.hidden = false; };
+      calendarImage.onerror = () => { calendarMedia.hidden = true; };
       calendarImage.src = imageUrl;
     }
   }

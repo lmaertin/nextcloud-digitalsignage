@@ -240,7 +240,13 @@
         "Error loading tokens": "Error al cargar los tokens",
         "Please enter a name for the token": "Introduce un nombre para el token",
         "Press Enter to search. Location data provided by": "Pulsa Intro para buscar. Datos de ubicación proporcionados por",
-        "Fill the screen with media, without margins or rounded corners; weather and calendar are hidden": "Llenar la pantalla con contenido multimedia, sin márgenes ni esquinas redondeadas; se ocultan el tiempo y el calendario"
+        "Fill the screen with media, without margins or rounded corners; weather and calendar are hidden": "Llenar la pantalla con contenido multimedia, sin márgenes ni esquinas redondeadas; se ocultan el tiempo y el calendario",
+        "Image share of calendar area": "Proporción de la imagen en el área del calendario",
+        "Image from Files": "Imagen de Archivos",
+        "QR code": "Código QR",
+        "Text or link encoded as QR code. Shorter content is easier to scan.": "Texto o enlace codificado como código QR. Un contenido más corto es más fácil de escanear.",
+        "Text next to image or QR code": "Texto junto a la imagen o al código QR",
+        "Optional. Shown beside the image or QR code. A QR code with a web address can also be clicked.": "Opcional. Se muestra junto a la imagen o al código QR. Un código QR con una dirección web también se puede pulsar."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

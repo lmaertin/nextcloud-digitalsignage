@@ -223,6 +223,20 @@ class PresetControllerTest extends TestCase {
         $this->assertSame(400, $response->getStatus());
     }
 
+    public function testCreateRejectsTooLongImageText(): void {
+        $presetMapper = $this->createMock(PresetMapper::class);
+        $presetMapper->method('findByNameForUser')->willReturn(null);
+        $presetMapper->expects($this->never())->method('insert');
+
+        $controller = $this->createController($presetMapper, $this->createMock(PresetService::class));
+        $response = $controller->create(
+            'Logo', '/Media', 'cover', 'shuffle', '0', '1', 'global', '1', '1', '1', '0',
+            '[]', '[]', 10, '0', '', '0', 25, '', str_repeat('a', 301)
+        );
+
+        $this->assertSame(400, $response->getStatus());
+    }
+
     private function createController(PresetMapper $presetMapper, PresetService $presetService): PresetController {
         return new PresetController(
             'digitalsignage',

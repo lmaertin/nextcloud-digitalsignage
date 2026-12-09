@@ -400,6 +400,9 @@ $assetVersion = static fn (string $relativePath): string => (string)@filemtime(_
               <input type="hidden" id="preset-calendar-image-clear-file" value="0" />
               <input type="hidden" id="preset-calendar-image-existing" value="0" />
               <span class="ds-hint"><?php p($l->t('The image is shown below the calendar while this preset is active.')); ?></span>
+              <label class="ds-label" for="preset-calendar-image-text"><?php p($l->t('Text next to image or QR code')); ?></label>
+              <textarea id="preset-calendar-image-text" class="ds-input" rows="3" maxlength="300"></textarea>
+              <span class="ds-hint"><?php p($l->t('Optional. Shown beside the image or QR code. A QR code with a web address can also be clicked.')); ?></span>
               <label class="ds-label" for="preset-calendar-image-percent"><?php p($l->t('Image share of calendar area')); ?> <span id="preset-calendar-image-percent-value" class="ds-hint">25%</span></label>
               <input type="range" id="preset-calendar-image-percent" min="10" max="70" step="5" value="25" class="ds-input ds-range" />
             </div>

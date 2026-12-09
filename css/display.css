@@ -671,7 +671,8 @@ body[data-widget-combination='slideshow'] .slideshow {
   min-height: 0;
 }
 
-.calendar-image[hidden] {
+.calendar-media[hidden],
+.calendar-media-text[hidden] {
   display: none;
 }
 
@@ -684,16 +685,44 @@ body[data-widget-combination='slideshow'] .slideshow {
   position: relative;
 }
 
+.calendar-media {
+  display: flex;
+  flex: 0 0 var(--calendar-image-share, 25%);
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 0;
+  padding: 0 0.5rem;
+}
+
+.calendar-media-link {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  height: 100%;
+}
+
 .calendar-image {
   display: block;
-  flex: 0 0 var(--calendar-image-share, 25%);
-  align-self: center;
   width: auto;
   max-width: 100%;
-  min-height: 0;
+  height: 100%;
   object-fit: contain;
   border-radius: 12px;
   box-shadow: var(--shadow-card);
+}
+
+.calendar-media-text {
+  flex: 1 1 0;
+  min-width: 0;
+  max-height: 100%;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 1.15rem;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
 .calendar::after {
