@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Replace the slideshow width input with a 15–85% slider while preserving existing settings (#40).
+- Make the display layout more compact and give the weather widget the same card styling as the calendar.
 
 ### Fixed
 
