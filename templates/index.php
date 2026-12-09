@@ -382,11 +382,19 @@ $assetVersion = static fn (string $relativePath): string => (string)@filemtime(_
               <span class="ds-hint"><?php p($l->t('Enable at least one widget for this preset')); ?></span>
             </div>
             <div class="ds-form-group ds-form-group-full">
-              <label class="ds-label"><?php p($l->t('Image below calendar')); ?></label>
-              <div class="ds-input-row">
+              <label class="ds-label" for="preset-calendar-image-mode"><?php p($l->t('Image below calendar')); ?></label>
+              <select id="preset-calendar-image-mode" class="ds-input">
+                <option value="image"><?php p($l->t('Image from Files')); ?></option>
+                <option value="qr"><?php p($l->t('QR code')); ?></option>
+              </select>
+              <div class="ds-input-row" id="calendar-image-source-image">
                 <button type="button" id="choose-calendar-image-btn" class="button"><?php p($l->t('Choose image')); ?></button>
                 <button type="button" id="remove-calendar-image-btn" class="button"><?php p($l->t('Remove image')); ?></button>
                 <span id="calendar-image-file-status" class="ds-hint" aria-live="polite"><?php p($l->t('No image selected.')); ?></span>
+              </div>
+              <div id="calendar-image-source-qr" hidden>
+                <input type="text" id="preset-calendar-qr-content" class="ds-input" maxlength="300" placeholder="https://example.com" />
+                <span class="ds-hint"><?php p($l->t('Text or link encoded as QR code. Shorter content is easier to scan.')); ?></span>
               </div>
               <input type="hidden" id="preset-calendar-image-path" value="" />
               <input type="hidden" id="preset-calendar-image-clear-file" value="0" />

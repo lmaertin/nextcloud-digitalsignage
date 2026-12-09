@@ -239,7 +239,10 @@
         "Show only": "Show only",
         "is exactly": "is exactly",
         "starts/ends with": "starts/ends with",
-        "contains": "contains"
+        "contains": "contains",
+        "Image from Files": "Image from Files",
+        "QR code": "QR code",
+        "Text or link encoded as QR code. Shorter content is easier to scan.": "Text or link encoded as QR code. Shorter content is easier to scan."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

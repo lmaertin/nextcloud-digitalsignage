@@ -106,6 +106,7 @@
   </div>
   <?php endif; ?>
   <script nonce="<?php p($nonce); ?>" src="<?php p($urlGen->linkTo('digitalsignage', 'js/ical.min.js')); ?>"></script>
+  <script nonce="<?php p($nonce); ?>" src="<?php p($urlGen->linkTo('digitalsignage', 'js/qrcode.js')); ?>?v=<?php p($assetVersion('js/qrcode.js')); ?>"></script>
   <script nonce="<?php p($nonce); ?>" src="<?php p($urlGen->linkTo('digitalsignage', 'js/notification-sounds.js')); ?>?v=<?php p($assetVersion('js/notification-sounds.js')); ?>"></script>
   <script nonce="<?php p($nonce); ?>" src="<?php p($urlGen->linkTo('digitalsignage', 'js/display.js')); ?>?v=<?php p($assetVersion('js/display.js')); ?>" defer></script>
 </body>

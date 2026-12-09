@@ -14,7 +14,7 @@ Current version: **0.9.6**
 
 - **Calendar integration**: Display upcoming, currently running and multi-day events from multiple Nextcloud calendars, including recurring events and all-day events
 - **Event descriptions**: Optionally show sanitized calendar descriptions below events, limited to three lines
-- **Calendar image**: Select an image from Nextcloud Files per preset; it appears centered below the calendar inside the calendar widget and is hidden together with it; a slider sets the image's share (10–70%) of the calendar area
+- **Calendar image**: Select an image from Nextcloud Files per preset; it appears centered below the calendar inside the calendar widget and is hidden together with it; a slider sets the image's share (10–70%) of the calendar area; alternatively show a QR code generated in the browser from a text or link (max. 300 characters)
 - **Preset-based slideshow control**: Switch media folder, crop mode, playback order, interval and display name visibility via presets
 - **Preset widget selection**: Enable or disable the slideshow, weather and calendar independently for each preset
 - **Adaptive widget layouts**: Automatically give the remaining widgets the available space; weather is displayed in a narrow vertical column when paired with the slideshow or calendar

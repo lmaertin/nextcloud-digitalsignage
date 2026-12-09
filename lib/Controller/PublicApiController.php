@@ -271,6 +271,7 @@ class PublicApiController extends Controller {
                 ])
                 : null,
             'calendarImagePercent' => $effectiveConfig['calendarImagePercent'],
+            'calendarQrContent' => $effectiveConfig['calendarQrContent'],
             'headerTitleSource' => $effectiveConfig['headerTitleSource'],
             'activePresetId' => $effectiveConfig['activePresetId'],
             'activePresetName' => $effectiveConfig['activePresetName'],

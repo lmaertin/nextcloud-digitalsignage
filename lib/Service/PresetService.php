@@ -76,6 +76,7 @@ class PresetService {
             'calendarExclude' => json_decode($preset->getCalendarExclude() ?: '[]', true) ?: [],
             'calendarImageFileId' => $preset->getCalendarImageFileId(),
             'calendarImagePercent' => $preset->getCalendarImagePercent() ?: 25,
+            'calendarQrContent' => $preset->getCalendarQrContent() ?? '',
             'slideInterval' => $preset->getSlideInterval(),
             'createdAt' => $preset->getCreatedAt(),
             'updatedAt' => $preset->getUpdatedAt(),

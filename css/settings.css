@@ -144,6 +144,10 @@
   gap: 8px;
 }
 
+.ds-input-row[hidden] {
+  display: none;
+}
+
 .ds-input-row,
 .ds-checkbox-row,
 .ds-color-controls,

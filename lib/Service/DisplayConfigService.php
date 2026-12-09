@@ -75,6 +75,7 @@ class DisplayConfigService {
             'calendarExclude' => [],
             'calendarImageFileId' => null,
             'calendarImagePercent' => 25,
+            'calendarQrContent' => '',
             'autoFullscreenPrompt' => $this->config->getAppValue('digitalsignage', 'auto_fullscreen_prompt', '0') === '1',
             'textSizes' => TextSizeConfig::getConfiguredSizes($this->config),
             'textSizeCssVariables' => TextSizeConfig::toCssVariables(TextSizeConfig::getConfiguredSizes($this->config)),
@@ -131,6 +132,7 @@ class DisplayConfigService {
                 $effective['calendarExclude'] = json_decode($preset->getCalendarExclude() ?: '[]', true) ?: [];
                 $effective['calendarImageFileId'] = $preset->getCalendarImageFileId();
                 $effective['calendarImagePercent'] = max(10, min(70, (int)($preset->getCalendarImagePercent() ?: 25)));
+                $effective['calendarQrContent'] = (string)($preset->getCalendarQrContent() ?? '');
                 $effective['activePresetName'] = $preset->getName();
             }
         }

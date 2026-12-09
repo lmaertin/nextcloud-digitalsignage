@@ -229,6 +229,22 @@ async function playInstantMessageSound() {
   }
 }
 
+function createQrDataUrl(content) {
+  if (typeof qrcode !== 'function') {
+    return '';
+  }
+  try {
+    qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+    const qr = qrcode(0, 'M');
+    qr.addData(content);
+    qr.make();
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr.createSvgTag({ cellSize: 4, margin: 16 }))}`;
+  } catch (error) {
+    console.error('Could not create QR code:', error);
+    return '';
+  }
+}
+
 function applyRuntimeConfig() {
   if (!config) {
     return;
@@ -266,10 +282,14 @@ function applyRuntimeConfig() {
   const showWeather = config.showWeather !== false;
   const showCalendar = config.showCalendar !== false;
   const calendarImage = document.getElementById('calendar-image');
-  const imagePercent = Math.max(10, Math.min(70, Number(config.calendarImagePercent) || 25));
+  const hasQrCode = showCalendar && typeof config.calendarQrContent === 'string' && config.calendarQrContent !== '';
+  const imagePercent = Math.max(hasQrCode ? 20 : 10, Math.min(70, Number(config.calendarImagePercent) || 25));
   document.querySelector('.right')?.style.setProperty('--calendar-image-share', `${imagePercent}%`);
   if (calendarImage) {
-    const imageUrl = showCalendar && typeof config.calendarImageUrl === 'string' ? config.calendarImageUrl : '';
+    const qrContent = showCalendar && typeof config.calendarQrContent === 'string' ? config.calendarQrContent : '';
+    const imageUrl = qrContent !== ''
+      ? createQrDataUrl(qrContent)
+      : (showCalendar && typeof config.calendarImageUrl === 'string' ? config.calendarImageUrl : '');
     if (imageUrl === '') {
       calendarImage.hidden = true;
       calendarImage.onload = null;

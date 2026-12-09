@@ -241,7 +241,10 @@
         "Error loading tokens": "Fehler beim Laden der Tokens",
         "Please enter a name for the token": "Bitte geben Sie einen Namen für das Token ein",
         "Press Enter to search. Location data provided by": "Drücken Sie die Eingabetaste zum Suchen. Standortdaten bereitgestellt von",
-        "Fill the screen with media, without margins or rounded corners; weather and calendar are hidden": "Den Bildschirm ohne Ränder oder abgerundete Ecken mit Medien füllen; Wetter und Kalender werden ausgeblendet"
+        "Fill the screen with media, without margins or rounded corners; weather and calendar are hidden": "Den Bildschirm ohne Ränder oder abgerundete Ecken mit Medien füllen; Wetter und Kalender werden ausgeblendet",
+        "Image from Files": "Bild aus Dateien",
+        "QR code": "QR-Code",
+        "Text or link encoded as QR code. Shorter content is easier to scan.": "Text oder Link, der als QR-Code dargestellt wird. Kürzere Inhalte lassen sich leichter scannen."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }
