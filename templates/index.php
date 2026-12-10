@@ -483,6 +483,8 @@ $assetVersion = static fn (string $relativePath): string => (string)@filemtime(_
       data-clone-url="<?php p($_['url_generator']->linkToRoute('digitalsignage.token.clone', ['id' => 'DISPLAY_ID'])); ?>"
           data-activate-preset-url="<?php p($_['url_generator']->linkToRoute('digitalsignage.token.activatePreset', ['id' => 'DISPLAY_ID'])); ?>"
       data-delete-url="<?php p($_['url_generator']->linkToRoute('digitalsignage.token.delete', ['id' => 'TOKEN_ID'])); ?>"
+          data-location-search-url="<?php p($_['url_generator']->linkToRoute('digitalsignage.location.search')); ?>"
+          data-location-timezone-url="<?php p($_['url_generator']->linkToRoute('digitalsignage.location.timezone')); ?>"
           data-preset-list-url="<?php p($_['url_generator']->linkToRoute('digitalsignage.preset.list')); ?>"
           data-preset-create-url="<?php p($_['url_generator']->linkToRoute('digitalsignage.preset.create')); ?>"
           data-preset-update-url="<?php p($_['url_generator']->linkToRoute('digitalsignage.preset.update', ['id' => 'PRESET_ID'])); ?>"

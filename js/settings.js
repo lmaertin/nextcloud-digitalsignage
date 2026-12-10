@@ -50,6 +50,8 @@ const API_URLS = {
   clone: dataNode?.getAttribute('data-clone-url'),
   activatePreset: dataNode?.getAttribute('data-activate-preset-url'),
   delete: dataNode?.getAttribute('data-delete-url'),
+  locationSearch: dataNode?.getAttribute('data-location-search-url'),
+  locationTimezone: dataNode?.getAttribute('data-location-timezone-url'),
   presetList: dataNode?.getAttribute('data-preset-list-url'),
   presetCreate: dataNode?.getAttribute('data-preset-create-url'),
   presetUpdate: dataNode?.getAttribute('data-preset-update-url'),
@@ -104,7 +106,6 @@ function isEventExcluded(title, rules) {
 }
 let presets = [];
 let availableCalendars = [];
-const locationSearchResults = new Map();
 
 function fetchJson(url, options = {}) {
   return fetch(url, {
@@ -537,98 +538,102 @@ function toggleDisplayEditor(button, visible) {
   }
 }
 
-async function searchDisplayLocation(displayId, button) {
-  const container = button.closest('[data-display-id]');
-  const queryInput = container.querySelector('[data-location-query]');
-  const resultsSelect = container.querySelector('[data-location-results]');
-  const query = queryInput.value.trim();
-  if (!query) {
-    return;
-  }
-
-  button.disabled = true;
+async function lookupTimezone(result) {
   try {
-    const response = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=${encodeURIComponent(query)}`, {
-      headers: {Accept: 'application/json'}
-    });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-
-    const results = await response.json();
-    locationSearchResults.set(displayId, results);
-    resultsSelect.innerHTML = `<option value="">${translate('Select location')}</option>` + results.map((result, index) =>
-      `<option value="${index}">${escapeHtml(result.display_name)}</option>`
-    ).join('');
-    resultsSelect.hidden = results.length === 0;
-    if (results.length === 0) {
-      queryInput.setCustomValidity(translate('No locations found'));
-      queryInput.reportValidity();
-      queryInput.setCustomValidity('');
-    }
-  } catch (error) {
-    console.error('Location search failed:', error);
-    alert(translate('Location search failed'));
-  } finally {
-    button.disabled = false;
-  }
-}
-
-async function applyDisplayLocation(displayId, select) {
-  const result = locationSearchResults.get(displayId)?.[Number(select.value)];
-  if (!result) {
-    return;
-  }
-
-  const container = select.closest('[data-display-id]');
-  container.querySelector('[data-display-latitude]').value = result.lat;
-  container.querySelector('[data-display-longitude]').value = result.lon;
-
-  try {
-    const response = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(result.lat)}&longitude=${encodeURIComponent(result.lon)}&timezone=auto&current=temperature_2m`);
-    if (!response.ok) {
-      return;
-    }
-    const weatherLocation = await response.json();
-    if (typeof weatherLocation.timezone === 'string') {
-      container.querySelector('[data-display-timezone]').value = weatherLocation.timezone;
+    const response = await fetchJson(`${API_URLS.locationTimezone}?latitude=${encodeURIComponent(result.lat)}&longitude=${encodeURIComponent(result.lon)}`, {method: 'GET'});
+    if (response.ok) {
+      const location = await response.json();
+      return typeof location.timezone === 'string' ? location.timezone : '';
     }
   } catch (error) {
     console.warn('Timezone lookup failed:', error);
   }
+  return '';
 }
 
-async function searchCreateLocation(input) {
-  const query = input.value.trim();
-  if (!query) {
-    return;
-  }
+function attachLocationAutocomplete(input, onSelect) {
+  const datalist = document.createElement('datalist');
+  datalist.id = `${input.id}-suggestions`;
+  input.setAttribute('list', datalist.id);
+  input.setAttribute('autocomplete', 'off');
+  input.after(datalist);
 
-  try {
-    const response = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(query)}`, {
-      headers: {Accept: 'application/json'}
-    });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
+  let results = [];
+  let timer = null;
+  let requestId = 0;
 
-    const [result] = await response.json();
-    if (!result) {
-      alert(translate('No locations found'));
+  const findResult = () => results.find((result) => result.display_name === input.value);
+
+  const search = async () => {
+    const query = input.value.trim();
+    if (query.length < 3) {
       return;
     }
 
-    document.getElementById('display-create-latitude').value = result.lat;
-    document.getElementById('display-create-longitude').value = result.lon;
-    const timezoneResponse = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(result.lat)}&longitude=${encodeURIComponent(result.lon)}&timezone=auto&current=temperature_2m`);
-    if (timezoneResponse.ok) {
-      const location = await timezoneResponse.json();
-      document.getElementById('display-create-timezone').value = location.timezone || '';
+    const currentRequest = ++requestId;
+    try {
+      const response = await fetchJson(`${API_URLS.locationSearch}?q=${encodeURIComponent(query)}`, {method: 'GET'});
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const found = await response.json();
+      if (currentRequest !== requestId) {
+        return;
+      }
+      results = Array.isArray(found) ? found : [];
+      datalist.innerHTML = results.map((result) => `<option value="${escapeHtml(result.display_name)}"></option>`).join('');
+    } catch (error) {
+      console.error('Location search failed:', error);
     }
-  } catch (error) {
-    console.error('Create display location search failed:', error);
-    alert(translate('Location search failed'));
+  };
+
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    const selected = findResult();
+    if (selected) {
+      requestId++;
+      onSelect(selected);
+      return;
+    }
+    timer = setTimeout(search, 500);
+  });
+
+  input.addEventListener('keydown', async (event) => {
+    if (event.key !== 'Enter') {
+      return;
+    }
+
+    event.preventDefault();
+    clearTimeout(timer);
+    if (!findResult()) {
+      await search();
+    }
+    const selected = findResult() || (results.length > 0 && results[0]);
+    if (selected) {
+      input.value = selected.display_name;
+      onSelect(selected);
+    } else {
+      input.setCustomValidity(translate('No locations found'));
+      input.reportValidity();
+      input.setCustomValidity('');
+    }
+  });
+}
+
+function attachDisplayLocationAutocomplete(container) {
+  const input = container.querySelector('[data-location-query]');
+  if (!input) {
+    return;
   }
+
+  attachLocationAutocomplete(input, async (result) => {
+    container.querySelector('[data-display-latitude]').value = result.lat;
+    container.querySelector('[data-display-longitude]').value = result.lon;
+    const timezone = await lookupTimezone(result);
+    if (timezone) {
+      container.querySelector('[data-display-timezone]').value = timezone;
+    }
+  });
 }
 
 async function loadTokens() {
@@ -698,9 +703,6 @@ async function loadTokens() {
                 <div class="token-location-search-inputs">
                   <input class="ds-input" id="display-location-${token.id}" data-location-query placeholder="${translate('City or address')}" />
                 </div>
-                <select class="ds-input" data-location-results hidden aria-label="${translate('Location results')}">
-                  <option value="">${translate('Select location')}</option>
-                </select>
                 <small>${translate('Location data provided by')} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>.</small>
               </div>
             </div>
@@ -788,23 +790,7 @@ async function loadTokens() {
       });
     });
 
-    container.querySelectorAll('[data-location-query]').forEach((input) => {
-      input.addEventListener('keydown', (event) => {
-        if (event.key !== 'Enter') {
-          return;
-        }
-
-        event.preventDefault();
-        searchDisplayLocation(
-          parseInt(input.closest('[data-display-id]').getAttribute('data-display-id'), 10),
-          input
-        );
-      });
-    });
-
-    container.querySelectorAll('[data-location-results]').forEach((select) => {
-      select.addEventListener('change', () => applyDisplayLocation(parseInt(select.closest('[data-display-id]').getAttribute('data-display-id'), 10), select));
-    });
+    container.querySelectorAll('[data-display-id]').forEach(attachDisplayLocationAutocomplete);
 
     container.querySelectorAll('[data-token-id]').forEach((button) => {
       button.addEventListener('click', () => deleteToken(button.getAttribute('data-token-id')));
@@ -1602,12 +1588,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('create-token-btn')?.addEventListener('click', createToken);
   document.getElementById('new-display-btn')?.addEventListener('click', showDisplayCreateEditor);
   document.getElementById('cancel-display-create-btn')?.addEventListener('click', hideDisplayCreateEditor);
-  document.getElementById('display-create-location')?.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      searchCreateLocation(event.currentTarget);
-    }
-  });
+  const createLocationInput = document.getElementById('display-create-location');
+  if (createLocationInput) {
+    attachLocationAutocomplete(createLocationInput, async (result) => {
+      document.getElementById('display-create-latitude').value = result.lat;
+      document.getElementById('display-create-longitude').value = result.lon;
+      const timezone = await lookupTimezone(result);
+      if (timezone) {
+        document.getElementById('display-create-timezone').value = timezone;
+      }
+    });
+  }
   document.getElementById('new-preset-btn')?.addEventListener('click', () => showPresetEditor());
   document.getElementById('choose-preset-folder-btn')?.addEventListener('click', choosePresetFolder);
   document.getElementById('choose-calendar-image-btn')?.addEventListener('click', chooseCalendarImage);

@@ -140,7 +140,7 @@ The display entry also has compact **Preset cURL** and **Message cURL** buttons 
 
 A full view URL is too long to type on a TV remote. Give a display a **Short URL** in its edit form, for example `lobby`, and open:
 
-```
+```text
 https://cloud.example.com/apps/digitalsignage/s/lobby
 ```
 
