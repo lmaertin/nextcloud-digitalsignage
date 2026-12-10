@@ -6,7 +6,7 @@ A Nextcloud app for displaying digital info monitors with calendar events and me
 
 Short App Store summary: Public information screens for Nextcloud with calendars, event descriptions, weather, media slideshows (images & videos), presets and remote switching.
 
-Current version: **0.9.6**
+Current version: **0.9.9**
 
 ![Digital Signage Display](img/screenshot-display.png)
 
@@ -123,10 +123,6 @@ Instant messages are delivered to one display at a time. The control token is us
 
 3. Save the settings
 
-![Settings Screen 1](img/screenshot-settings-1.png)
-![Settings Screen 2](img/screenshot-settings-2.png)
-![Settings Screen 3](img/screenshot-settings-3.png)
-
 ## Usage
 
 ### Creating a Display
@@ -140,13 +136,11 @@ Instant messages are delivered to one display at a time. The control token is us
 
 The display entry also has compact **Preset cURL** and **Message cURL** buttons that copy ready-to-edit commands for its control token.
 
-![Token Management](img/screenshot-tokens.png)
-
 ### Short URLs
 
 A full view URL is too long to type on a TV remote. Give a display a **Short URL** in its edit form, for example `lobby`, and open:
 
-```
+```text
 https://cloud.example.com/apps/digitalsignage/s/lobby
 ```
 
