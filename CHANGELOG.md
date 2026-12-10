@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Allow each preset to display an optional, horizontally centered image inside the calendar widget, below the calendar, with an adjustable share of the calendar area (#35).
 - Allow the image below the calendar to be a QR code generated in the browser from a text or link (up to 300 characters); QR codes containing a web address are clickable (#35).
-- Allow an optional text (up to 300 characters) beside the image or QR code below the calendar (#35).
+- Allow an optional text (up to 300 characters) beside the image or QR code below the calendar.
 
 ### Changed
 
@@ -22,7 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Apply the configured slideshow width when displaying media with weather or calendar (#40).
+- Apply the configured slideshow width when displaying media with weather or calendar.
+- Fix the location search in the display settings and suggest matching places while typing.
 - Adapt weather and calendar layouts to narrow columns and small screens without overlapping text.
 
 ## [0.9.6] - 2026-12-04
