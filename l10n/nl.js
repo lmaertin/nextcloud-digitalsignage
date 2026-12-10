@@ -241,6 +241,12 @@ OC.L10N.register(
     "Show only" : "Alleen tonen",
     "is exactly" : "is precies",
     "starts/ends with" : "begint/eindigt met",
-    "contains" : "bevat"
+    "contains" : "bevat",
+    "Image share of calendar area" : "Aandeel van de afbeelding in het agendagebied",
+    "Image from Files" : "Afbeelding uit Bestanden",
+    "QR code" : "QR-code",
+    "Text or link encoded as QR code. Shorter content is easier to scan." : "Tekst of link gecodeerd als QR-code. Kortere inhoud is makkelijker te scannen.",
+    "Text next to image or QR code" : "Tekst naast afbeelding of QR-code",
+    "Optional. Shown beside the image or QR code. A QR code with a web address can also be clicked." : "Optioneel. Wordt naast de afbeelding of QR-code getoond. Een QR-code met een webadres is ook aan te klikken."
 },
 "nplurals=2; plural=(n != 1);");

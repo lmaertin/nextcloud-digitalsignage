@@ -15,6 +15,9 @@ use OCP\IRequest;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class PresetController extends Controller {
+    private const MAX_QR_CONTENT_LENGTH = 300;
+    private const MAX_IMAGE_TEXT_LENGTH = 300;
+
     private PresetMapper $presetMapper;
     private TokenMapper $tokenMapper;
     private CalendarImageService $calendarImageService;
@@ -84,7 +87,9 @@ class PresetController extends Controller {
         string $recursive_media = '0',
         string $calendar_image_file_path = '',
         string $calendar_image_clear_file = '0',
-        int $calendar_image_percent = 25
+        int $calendar_image_percent = 25,
+        string $calendar_qr_content = '',
+        string $calendar_image_text = ''
     ): JSONResponse {
         try {
             if (trim($name) === '') {
@@ -96,8 +101,16 @@ class PresetController extends Controller {
             if ($show_slideshow !== '1' && $show_weather !== '1' && $show_calendar !== '1') {
                 return new JSONResponse(['error' => 'At least one widget must be enabled'], 400);
             }
+            $calendarImageText = trim($calendar_image_text);
+            if (mb_strlen($calendarImageText) > self::MAX_IMAGE_TEXT_LENGTH) {
+                return new JSONResponse(['error' => 'The image text is too long'], 400);
+            }
+            $calendarQrContent = trim($calendar_qr_content);
+            if (mb_strlen($calendarQrContent) > self::MAX_QR_CONTENT_LENGTH) {
+                return new JSONResponse(['error' => 'The QR code content is too long'], 400);
+            }
             $calendarImageFileId = null;
-            if (trim($calendar_image_file_path) !== '') {
+            if ($calendarQrContent === '' && trim($calendar_image_file_path) !== '') {
                 $calendarImageFileId = $this->resolveCalendarImageFileId($calendar_image_file_path);
                 if ($calendarImageFileId === null) {
                     return new JSONResponse(['error' => 'Select an accessible image file'], 400);
@@ -123,6 +136,8 @@ class PresetController extends Controller {
             $preset->setCalendarNames($this->presetService->normalizeCalendarNames($calendar_names));
             $preset->setCalendarExclude($this->presetService->normalizeCalendarExclude($calendar_exclude));
             $preset->setCalendarImageFileId($calendarImageFileId);
+            $preset->setCalendarQrContent($calendarQrContent !== '' ? $calendarQrContent : null);
+            $preset->setCalendarImageText($calendarImageText !== '' ? $calendarImageText : null);
             $preset->setCalendarImagePercent(max(10, min(70, $calendar_image_percent)));
             $preset->setSlideInterval(max(5, min(300, $slide_interval)));
             $preset->setCreatedAt($now);
@@ -159,7 +174,9 @@ class PresetController extends Controller {
         string $recursive_media = '0',
         string $calendar_image_file_path = '',
         string $calendar_image_clear_file = '0',
-        int $calendar_image_percent = 25
+        int $calendar_image_percent = 25,
+        string $calendar_qr_content = '',
+        string $calendar_image_text = ''
     ): JSONResponse {
         try {
             $preset = $this->presetMapper->findForUser($id, (string)$this->userId);
@@ -173,7 +190,17 @@ class PresetController extends Controller {
             if ($show_slideshow !== '1' && $show_weather !== '1' && $show_calendar !== '1') {
                 return new JSONResponse(['error' => 'At least one widget must be enabled'], 400);
             }
-            if ($calendar_image_clear_file === '1') {
+            $calendarImageText = trim($calendar_image_text);
+            if (mb_strlen($calendarImageText) > self::MAX_IMAGE_TEXT_LENGTH) {
+                return new JSONResponse(['error' => 'The image text is too long'], 400);
+            }
+            $calendarQrContent = trim($calendar_qr_content);
+            if (mb_strlen($calendarQrContent) > self::MAX_QR_CONTENT_LENGTH) {
+                return new JSONResponse(['error' => 'The QR code content is too long'], 400);
+            }
+            $preset->setCalendarQrContent($calendarQrContent !== '' ? $calendarQrContent : null);
+            $preset->setCalendarImageText($calendarImageText !== '' ? $calendarImageText : null);
+            if ($calendarQrContent !== '' || $calendar_image_clear_file === '1') {
                 $preset->setCalendarImageFileId(null);
             } elseif (trim($calendar_image_file_path) !== '') {
                 $calendarImageFileId = $this->resolveCalendarImageFileId($calendar_image_file_path);
@@ -238,6 +265,8 @@ class PresetController extends Controller {
             $copy->setCalendarNames($source->getCalendarNames() ?: '[]');
             $copy->setCalendarExclude($source->getCalendarExclude() ?: '[]');
             $copy->setCalendarImageFileId($source->getCalendarImageFileId());
+            $copy->setCalendarQrContent($source->getCalendarQrContent());
+            $copy->setCalendarImageText($source->getCalendarImageText());
             $copy->setCalendarImagePercent($source->getCalendarImagePercent() ?: 25);
             $copy->setSlideInterval($source->getSlideInterval());
             $copy->setCreatedAt(time());

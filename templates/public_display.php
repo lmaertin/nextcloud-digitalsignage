@@ -100,12 +100,18 @@
     <?php if (!isset($_['show_calendar']) || $_['show_calendar'] === true): ?>
     <div class="right">
       <div class="calendar" id="calendar">Loading calendar...</div>
-      <img class="calendar-image" id="calendar-image" alt="" hidden />
+      <div class="calendar-media" id="calendar-media" hidden>
+        <a class="calendar-media-link" id="calendar-media-link" target="_blank" rel="noopener noreferrer">
+          <img class="calendar-image" id="calendar-image" alt="" />
+        </a>
+        <div class="calendar-media-text" id="calendar-media-text" hidden></div>
+      </div>
     </div>
     <?php endif; ?>
   </div>
   <?php endif; ?>
   <script nonce="<?php p($nonce); ?>" src="<?php p($urlGen->linkTo('digitalsignage', 'js/ical.min.js')); ?>"></script>
+  <script nonce="<?php p($nonce); ?>" src="<?php p($urlGen->linkTo('digitalsignage', 'js/qrcode.js')); ?>?v=<?php p($assetVersion('js/qrcode.js')); ?>"></script>
   <script nonce="<?php p($nonce); ?>" src="<?php p($urlGen->linkTo('digitalsignage', 'js/notification-sounds.js')); ?>?v=<?php p($assetVersion('js/notification-sounds.js')); ?>"></script>
   <script nonce="<?php p($nonce); ?>" src="<?php p($urlGen->linkTo('digitalsignage', 'js/display.js')); ?>?v=<?php p($assetVersion('js/display.js')); ?>" defer></script>
 </body>

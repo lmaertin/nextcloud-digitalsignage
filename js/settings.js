@@ -135,6 +135,8 @@ async function parseJsonResponse(response) {
 
 function getPresetFormData() {
   const calendarSelect = document.getElementById('preset-calendar-names');
+  const isQrMode = document.getElementById('preset-calendar-image-mode').value === 'qr';
+  const qrContent = document.getElementById('preset-calendar-qr-content').value.trim();
   return {
     name: document.getElementById('preset-name').value.trim(),
     image_folder: document.getElementById('preset-image-folder').value,
@@ -151,8 +153,10 @@ function getPresetFormData() {
     show_event_description: document.getElementById('preset-show-event-description').checked ? '1' : '0',
     calendar_names: JSON.stringify(Array.from(calendarSelect.selectedOptions).map((option) => option.value)),
     calendar_exclude: document.getElementById('preset-calendar-exclude').value,
-    calendar_image_file_path: document.getElementById('preset-calendar-image-path').value,
-    calendar_image_clear_file: document.getElementById('preset-calendar-image-clear-file').value,
+    calendar_image_file_path: isQrMode ? '' : document.getElementById('preset-calendar-image-path').value,
+    calendar_image_clear_file: isQrMode && qrContent === '' ? '1' : document.getElementById('preset-calendar-image-clear-file').value,
+    calendar_qr_content: isQrMode ? qrContent : '',
+    calendar_image_text: document.getElementById('preset-calendar-image-text').value.trim(),
     calendar_image_percent: parseInt(document.getElementById('preset-calendar-image-percent').value, 10) || 25,
   };
 }
@@ -175,6 +179,8 @@ function resetPresetForm() {
   populatePresetCalendars([]);
   setPresetExcludeTags([]);
   setPresetCalendarImage('', false);
+  setPresetCalendarImageMode('image', '');
+  document.getElementById('preset-calendar-image-text').value = '';
   setPresetCalendarImagePercent(25);
   document.getElementById('save-preset-btn').textContent = translate('Save preset');
   document.getElementById('cancel-preset-edit-btn').style.display = 'inline-flex';
@@ -235,6 +241,8 @@ function fillPresetForm(preset) {
   populatePresetCalendars(preset.calendarNames || []);
   setPresetExcludeTags(preset.calendarExclude || []);
   setPresetCalendarImage('', Number(preset.calendarImageFileId) > 0);
+  setPresetCalendarImageMode(preset.calendarQrContent ? 'qr' : 'image', preset.calendarQrContent || '');
+  document.getElementById('preset-calendar-image-text').value = preset.calendarImageText || '';
   setPresetCalendarImagePercent(preset.calendarImagePercent || 25);
   document.getElementById('save-preset-btn').textContent = translate('Update preset');
   document.getElementById('cancel-preset-edit-btn').style.display = 'inline-flex';
@@ -970,6 +978,14 @@ function setPresetCalendarImagePercent(percent) {
   document.getElementById('preset-calendar-image-percent-value').textContent = `${percent}%`;
 }
 
+function setPresetCalendarImageMode(mode, qrContent) {
+  const isQrMode = mode === 'qr';
+  document.getElementById('preset-calendar-image-mode').value = isQrMode ? 'qr' : 'image';
+  document.getElementById('preset-calendar-qr-content').value = qrContent;
+  document.getElementById('calendar-image-source-image').hidden = isQrMode;
+  document.getElementById('calendar-image-source-qr').hidden = !isQrMode;
+}
+
 function setPresetCalendarImage(path, isExisting = false) {
   document.getElementById('preset-calendar-image-path').value = path;
   document.getElementById('preset-calendar-image-clear-file').value = '0';
@@ -1597,6 +1613,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('choose-calendar-image-btn')?.addEventListener('click', chooseCalendarImage);
   document.getElementById('preset-calendar-image-percent')?.addEventListener('input', (event) => {
     setPresetCalendarImagePercent(event.target.value);
+  });
+  document.getElementById('preset-calendar-image-mode')?.addEventListener('change', (event) => {
+    setPresetCalendarImageMode(event.target.value, document.getElementById('preset-calendar-qr-content').value);
   });
   document.getElementById('remove-calendar-image-btn')?.addEventListener('click', () => {
     document.getElementById('preset-calendar-image-path').value = '';
