@@ -123,10 +123,6 @@ Instant messages are delivered to one display at a time. The control token is us
 
 3. Save the settings
 
-![Settings Screen 1](img/screenshot-settings-1.png)
-![Settings Screen 2](img/screenshot-settings-2.png)
-![Settings Screen 3](img/screenshot-settings-3.png)
-
 ## Usage
 
 ### Creating a Display
@@ -139,8 +135,6 @@ Instant messages are delivered to one display at a time. The control token is us
 6. Select the active preset for that display in the admin UI
 
 The display entry also has compact **Preset cURL** and **Message cURL** buttons that copy ready-to-edit commands for its control token.
-
-![Token Management](img/screenshot-tokens.png)
 
 ### Short URLs
 
