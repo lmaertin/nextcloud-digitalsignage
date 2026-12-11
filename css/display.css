@@ -401,24 +401,47 @@ body[data-widget-combination='slideshow'] .slideshow {
 .slideshow {
   width: 100%;
   height: 100%;
+  border-radius: 15px;
+  position: relative;
+  overflow: hidden;
+  min-height: 300px;
+}
+
+/* Each slide is a layer; the new one fades in over the previous one (crossfade) */
+.slide-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+  opacity: 0;
   transition: opacity 0.6s ease-in-out;
-  border-radius: 15px;
-  position: relative;
-  min-height: 300px;
+}
+
+.slide-layer.visible {
   opacity: 1;
+}
+
+.slide-layer video {
+  width: 100%;
+  height: 100%;
 }
 
 /* Image fit mode: contain - show full image with blurred background fill (YouTube style) */
 .slideshow.fit-contain {
-  background-size: contain;
   background-color: #000;
 }
 
+.slideshow.fit-contain .slide-layer {
+  background-size: contain;
+}
+
 /* Blurred background for contain mode */
-.slideshow.fit-contain::before {
+.slideshow.fit-contain .slide-layer::before {
   content: '';
   position: absolute;
   top: 0;
@@ -437,7 +460,7 @@ body[data-widget-combination='slideshow'] .slideshow {
 }
 
 /* Ensure the actual image is above the blurred background */
-.slideshow.fit-contain::after {
+.slideshow.fit-contain .slide-layer::after {
   content: '';
   position: absolute;
   top: 0;
@@ -453,7 +476,7 @@ body[data-widget-combination='slideshow'] .slideshow {
 }
 
 /* Image fit mode: cover - crop to fill (default) */
-.slideshow.fit-cover {
+.slideshow.fit-cover .slide-layer {
   background-size: cover;
 }
 
@@ -1058,8 +1081,8 @@ body[data-widget-combination='slideshow'] .slideshow {
   z-index: 1;
 }
 
-.fullscreen-slideshow-mode .slideshow.fit-contain::before,
-.fullscreen-slideshow-mode .slideshow.fit-contain::after {
+.fullscreen-slideshow-mode .slideshow.fit-contain .slide-layer::before,
+.fullscreen-slideshow-mode .slideshow.fit-contain .slide-layer::after {
   border-radius: 0;
 }
 

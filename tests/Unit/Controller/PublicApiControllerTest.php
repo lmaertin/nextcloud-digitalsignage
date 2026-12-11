@@ -226,6 +226,7 @@ class PublicApiControllerTest extends TestCase {
 
         $this->assertInstanceOf(StreamResponse::class, $response);
         $this->assertSame(200, $response->getStatus());
+        $this->assertSame('private, max-age=86400', $response->getHeaders()['Cache-Control']);
     }
 
     public function testGetImageRejectsFilesOutsideConfiguredFolder(): void {
