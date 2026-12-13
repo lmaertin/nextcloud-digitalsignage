@@ -630,6 +630,8 @@ class PublicApiController extends Controller {
             $response->addHeader('Content-Type', $file->getMimeType());
             $response->addHeader('Content-Length', $file->getSize());
             $response->addHeader('Content-Disposition', 'inline; filename="' . $file->getName() . '"');
+            // The display requests media with ?v=<mtime>, so a changed file gets a new URL.
+            $response->addHeader('Cache-Control', 'private, max-age=86400');
 
             return $response;
         } catch (\Exception $e) {

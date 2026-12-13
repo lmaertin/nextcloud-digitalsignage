@@ -738,10 +738,9 @@ async function initSlideshow() {
       playbackMode,
       playbackImages: playbackMode === 'filename' ? sortImagesByFilename(images) : shuffleImages(images),
       currentIndex: 0,
-      currentVideoElement: null,
       slideTimer: null,
-      prefetchedImage: null,
-      prefetchedImageUrl: null,
+      showId: 0,
+      prefetched: null,
       show: null,
     };
     slideshowState = state;
@@ -764,26 +763,110 @@ async function initSlideshow() {
       return nextImage;
     }
 
-    function prefetchNextImage() {
-      if (state.playbackImages.length === 0) {
-        return;
+    // The mtime in the URL gives a changed file a new URL, so the long-lived HTTP cache never serves stale media.
+    function getMediaUrl(item) {
+      return API_BASE + '/image?id=' + item.id + '&v=' + (item.mtime || 0);
+    }
+
+    // Resolves with a detached .slide-layer once the media is loaded and, for images, decoded.
+    function loadLayer(item) {
+      const url = getMediaUrl(item);
+      const layer = document.createElement('div');
+      layer.className = 'slide-layer';
+
+      if (item.type === 'video') {
+        const video = document.createElement('video');
+        video.muted = true;
+        video.playsInline = true;
+        video.src = url;
+        layer.appendChild(video);
+
+        return new Promise((resolve, reject) => {
+          video.addEventListener('loadeddata', () => resolve(layer), {once: true});
+          video.addEventListener('error', () => reject(new Error('Video load error')), {once: true});
+        });
       }
 
+      const img = new Image();
+      img.src = url;
+      layer.preloadedImage = img; // keep the decoded bitmap alive until the layer is shown
+      const ready = typeof img.decode === 'function'
+        ? img.decode()
+        : new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = () => reject(new Error('Image load error'));
+        });
+
+      return ready.then(() => {
+        layer.style.backgroundImage = `url('${url}')`;
+        return layer;
+      });
+    }
+
+    function prefetchNext() {
       const nextItem = state.playbackImages[state.currentIndex];
       if (!nextItem || nextItem.type === 'video') {
         return;
       }
 
-      const nextImageUrl = API_BASE + '/image?id=' + nextItem.id;
-      if (state.prefetchedImageUrl === nextImageUrl) {
+      const url = getMediaUrl(nextItem);
+      if (state.prefetched && state.prefetched.url === url) {
         return;
       }
 
-      state.prefetchedImage = new Image();
-      state.prefetchedImageUrl = nextImageUrl;
-      state.prefetchedImage.src = nextImageUrl;
-
+      const promise = loadLayer(nextItem);
+      promise.catch(() => {}); // failures are handled when the item is shown
+      state.prefetched = {url, promise};
       console.log('Prefetching next image:', nextItem.name);
+    }
+
+    async function showItem(item, run) {
+      const interval = config.slideInterval * 1000;
+      let layer;
+
+      try {
+        const prefetched = state.prefetched && state.prefetched.url === getMediaUrl(item) ? state.prefetched : null;
+        state.prefetched = null;
+        layer = await (prefetched ? prefetched.promise : loadLayer(item));
+      } catch (error) {
+        console.warn('Media load failed, skipping:', item.name, error);
+        if (run === state.showId) {
+          state.slideTimer = setTimeout(state.show, interval);
+        }
+        return;
+      }
+
+      if (run !== state.showId) {
+        return;
+      }
+
+      const isVideo = item.type === 'video';
+      el.className = `slideshow fit-${config.imageFitMode || 'cover'}`;
+      if (isVideo) {
+        const video = layer.firstChild;
+        video.style.objectFit = config.imageFitMode || 'cover';
+        video.addEventListener('ended', () => {
+          console.log('Video ended, advancing to next...');
+          state.show();
+        }, {once: true});
+        video.addEventListener('error', () => state.show(), {once: true});
+        Promise.resolve(video.play()).catch(() => {});
+      }
+
+      // Crossfade: the new layer fades in over the old one, which is removed afterwards.
+      el.appendChild(layer);
+      void layer.offsetWidth;
+      layer.classList.add('visible');
+      setTimeout(() => {
+        while (layer.previousElementSibling) {
+          layer.previousElementSibling.remove();
+        }
+      }, 700);
+
+      if (!isVideo) {
+        state.slideTimer = setTimeout(state.show, interval);
+      }
+      prefetchNext();
     }
 
     function show() {
@@ -792,56 +875,14 @@ async function initSlideshow() {
         throw new Error('No images found');
       }
 
-      const itemUrl = API_BASE + '/image?id=' + item.id;
-      const isVideo = item.type === 'video';
-      console.log(`Showing ${isVideo ? 'video' : 'image'}:`, item.name);
-
-      el.style.opacity = '0';
+      console.log(`Showing ${item.type === 'video' ? 'video' : 'image'}:`, item.name);
 
       if (state.slideTimer) {
         clearTimeout(state.slideTimer);
         state.slideTimer = null;
       }
 
-      setTimeout(() => {
-        const fitMode = config.imageFitMode || 'cover';
-        el.className = `slideshow fit-${fitMode}`;
-        el.innerHTML = '';
-        el.style.backgroundImage = '';
-
-        if (isVideo) {
-          const video = document.createElement('video');
-          video.autoplay = true;
-          video.muted = true;
-          video.playsInline = true;
-          video.style.width = '100%';
-          video.style.height = '100%';
-          video.style.objectFit = fitMode;
-          video.src = itemUrl;
-
-          video.addEventListener('ended', () => {
-            console.log('Video ended, advancing to next...');
-            state.show();
-          });
-
-          video.addEventListener('error', (error) => {
-            console.error('Video load error:', error);
-            state.show();
-          });
-
-          el.appendChild(video);
-          state.currentVideoElement = video;
-        } else {
-          el.style.backgroundImage = `url('${itemUrl}')`;
-          state.currentVideoElement = null;
-          prefetchNextImage();
-          state.slideTimer = setTimeout(state.show, config.slideInterval * 1000);
-        }
-
-        el.style.opacity = '1';
-      }, 300);
-
-      console.log(`${isVideo ? 'Video' : 'Image'} set with smooth transition`);
+      showItem(item, ++state.showId);
     }
 
     state.show = show;
