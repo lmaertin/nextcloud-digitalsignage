@@ -24,6 +24,9 @@
   "overrides": {
     "@nextcloud/files@3.0.0-beta.21": {
       "webdav": "5.2.3"
+    },
+    "webdav@5.12.0": {
+      "minimatch": "11.0.8"
     }
   }
 }
