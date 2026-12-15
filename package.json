@@ -22,6 +22,7 @@
     "vue": "2.7.16"
   },
   "overrides": {
+    "uuid": "13.0.1",
     "@nextcloud/files@3.0.0-beta.21": {
       "webdav": "5.2.3"
     },
