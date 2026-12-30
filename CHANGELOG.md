@@ -9,11 +9,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.12] - 2026-12-30
+
 ### Changed
 
-- Crossfade between slideshow images and videos instead of fading through black.
-- Preload and decode the next slideshow image before switching, avoiding black gaps on slow displays.
-- Allow browsers to cache slideshow media so images are not downloaded again on every display.
+- Add the missing release notes for versions 0.9.10 and 0.9.11.
+- Update the app release metadata.
+
+## [0.9.11] - 2026-12-30
+
+### Security
+
+- Fix transitive dependency vulnerabilities in `uuid`, `fast-xml-parser`, and `minimatch` (#48).
+
+### Contributors
+
+- Thanks to [@Rene-Auberger](https://github.com/Rene-Auberger) for fixing the transitive dependency vulnerabilities (#48).
+
+## [0.9.10] - 2026-12-13
+
+### Fixed
+
+- Fix black gaps between slideshow images with crossfades and next-media preloading (#47).
+- Allow browsers to cache slideshow media so images are not downloaded again on every display (#47).
+
+### Contributors
+
+- Thanks to [@Rene-Auberger](https://github.com/Rene-Auberger) for fixing the slideshow gaps and media caching (#47).
 
 ## [0.9.9] - 2026-12-10
 
